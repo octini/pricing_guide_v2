@@ -1,0 +1,72 @@
+---
+// Switch. Native <input type="checkbox" role="switch"> inside a label
+// row: label/help on the left, a 44x24 toggle on the right, full-row
+// target (min 44px / 2.75rem). Checked takes the accent track with an
+// accent-ink thumb; off takes a paper-raised hairline track with an ink
+// thumb. Error uses status-error-strong. No JS, no transitions; never a
+// role="button" switch. Use for settings that save immediately
+// (preferences, auto-save); for choices submitted with a Save button,
+// use Checkbox instead.
+export interface Props {
+  label: string;
+  name: string;
+  id?: string;
+  value?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  help?: string;
+  error?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  label, name, id, value, checked,
+  disabled = false, help, error,
+  class: className, ...rest
+} = Astro.props;
+
+const fieldId = id ?? `switch-${name}-${Math.random().toString(36).slice(2, 8)}`;
+const helpId = `${fieldId}-help`;
+const errorId = `${fieldId}-error`;
+const described = error ? errorId : help ? helpId : undefined;
+---
+<div class:list={['ds-switch', { 'ds-switch--error': error, 'ds-switch--disabled': disabled }, className]}>
+  <label class="ds-switch__label" for={fieldId}>
+    <span class="ds-switch__text">{label}</span>
+    <input
+      {...rest}
+      class="ds-switch__input"
+      type="checkbox"
+      role="switch"
+      id={fieldId}
+      name={name}
+      value={value}
+      checked={checked}
+      disabled={disabled}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={described}
+    />
+    <span class="ds-switch__track" aria-hidden="true"><span class="ds-switch__thumb"></span></span>
+  </label>
+  {help && !error && <p class="ds-switch__help" id={helpId}>{help}</p>}
+  {error && <p class="ds-switch__error" id={errorId}>{error}</p>}
+</div>
+
+<style>
+  .ds-switch { display: grid; gap: 0.25rem; }
+  .ds-switch__label { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: 0.5rem 0; cursor: pointer; }
+  .ds-switch__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .ds-switch__track { position: relative; flex: 0 0 auto; width: 2.75rem; height: 1.5rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-pill); background-color: var(--paper-raised); }
+  .ds-switch__thumb { position: absolute; top: 50%; left: 0.25rem; width: 1.125rem; height: 1.125rem; border-radius: var(--radius-pill); background-color: var(--ink); transform: translateY(-50%); }
+  .ds-switch__input:hover + .ds-switch__track { border-color: var(--accent-strong); }
+  .ds-switch__input:focus-visible + .ds-switch__track { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-switch__input:checked + .ds-switch__track { background-color: var(--accent); border-color: var(--accent); }
+  .ds-switch__input:checked + .ds-switch__track .ds-switch__thumb { background-color: var(--accent-ink); transform: translate(1.25rem, -50%); }
+  .ds-switch__input[aria-invalid="true"] + .ds-switch__track { border-color: var(--status-error-strong); }
+  .ds-switch__input[aria-invalid="true"]:hover + .ds-switch__track { border-color: var(--status-error-strong); }
+  .ds-switch--disabled .ds-switch__label { cursor: not-allowed; opacity: 0.55; }
+  .ds-switch__text { font-family: var(--font-body); font-size: var(--type-body-size); font-weight: var(--type-body-weight); line-height: var(--type-body-leading); letter-spacing: var(--type-body-tracking); color: var(--ink); }
+  .ds-switch__help { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-switch__error { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); font-weight: 600; color: var(--status-error-strong); }
+</style>

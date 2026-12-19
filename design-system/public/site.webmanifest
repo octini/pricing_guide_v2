@@ -1,0 +1,30 @@
+{
+  "name": "Trio + Punch Design System",
+  "short_name": "Trio + Punch",
+  "description": "Warm paper, plum ink, and a little punch. A portable, accessible design system built on semantic tokens.",
+  "lang": "en",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#fbf8f5",
+  "theme_color": "#fbf8f5",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

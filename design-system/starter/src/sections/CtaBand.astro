@@ -1,0 +1,90 @@
+---
+// CtaBand section recipe (full-bleed call-to-action band). Approved
+// composition: the ink/paper inverse band with one primary Button
+// action and an optional paper text link — use once per page, before
+// the footer, never in competition with the footer columns. Static
+// recipe composed from existing tokens (the inverse paper/ink pair
+// passes AA in both modes), the Button primitive, and type-role
+// classes only; no custom animation (reduced motion is inherited
+// from Button; this file adds no motion of its own).
+import Button from '../components/ui/Button.astro';
+
+export interface Props {
+  id?: string;
+  label?: string;
+  title: string;
+  body?: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  headingLevel?: 2 | 3;
+}
+
+const {
+  id,
+  label,
+  title,
+  body,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+  headingLevel = 2,
+} = Astro.props;
+
+const uid = 'ds-ctaband-' + Math.random().toString(36).slice(2, 8);
+const headingId = `${uid}-title`;
+const Heading = ('h' + headingLevel) as 'h2' | 'h3';
+---
+<section id={id} class="ds-cta-band" data-recipe="cta-band" aria-labelledby={headingId}>
+  <div class="ds-container ds-cta-band__inner">
+    {label && <p class="ds-type-eyebrow ds-cta-band__label">{label}</p>}
+    <Heading id={headingId} class="ds-type-h2 ds-cta-band__title">{title}</Heading>
+    {body && <p class="ds-type-body ds-cta-band__body ds-measure-lede">{body}</p>}
+    <div class="ds-cta-band__actions">
+      <Button href={primaryHref}>{primaryLabel}</Button>
+      {secondaryLabel && secondaryHref && <a class="ds-type-body-sm ds-cta-band__link" href={secondaryHref}>{secondaryLabel}</a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ds-cta-band {
+    background-color: var(--ink);
+    color: var(--paper);
+    padding-block: var(--layout-section);
+  }
+  .ds-cta-band__inner {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ds-cta-band__label,
+  .ds-cta-band__title,
+  .ds-cta-band__body {
+    margin: 0;
+  }
+  .ds-cta-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+  .ds-cta-band__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: var(--paper);
+    text-underline-offset: 0.15em;
+  }
+  .ds-cta-band__link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .ds-cta-band__link:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
+  }
+  .ds-cta-band :global(.ds-btn:focus-visible) {
+    outline-color: var(--paper);
+  }
+</style>

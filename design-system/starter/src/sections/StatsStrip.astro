@@ -1,0 +1,64 @@
+---
+// StatsStrip section recipe (compact stats band). Approved
+// composition: a hairline-topped strip of 2–4 real numbers with
+// tabular numerals (recommended max 4; real numbers only — see
+// docs/content-voice). Static recipe composed from existing tokens
+// and type-role classes only; no custom animation (reduced motion is
+// inherited; this file adds no motion of its own).
+export interface StatItem {
+  value: string;
+  label: string;
+  note?: string;
+}
+
+export interface Props {
+  id?: string;
+  label?: string;
+  items: StatItem[];
+}
+
+const { id, label, items } = Astro.props;
+---
+<section id={id} class="ds-section ds-section--compact ds-stats" data-recipe="stats-strip" aria-label="Key numbers">
+  <div class="ds-container">
+    {label && <p class="ds-type-eyebrow ds-stats__label">{label}</p>}
+    <div class="ds-stats__grid">
+      {items.map((item) => (
+        <div class="ds-stats__item">
+          <p class="ds-type-h2 ds-stats__value">{item.value}</p>
+          <p class="ds-type-body-sm ds-stats__item-label">{item.label}</p>
+          {item.note && <p class="ds-type-caption ds-stats__note">{item.note}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ds-stats__label {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+  }
+  .ds-stats__grid {
+    display: grid;
+    gap: var(--layout-gutter);
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    border-top: var(--border-hairline) solid var(--border);
+    padding-top: 1.25rem;
+  }
+  .ds-stats__item {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ds-stats__value {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-stats__item-label {
+    margin: 0;
+  }
+  .ds-stats__note {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

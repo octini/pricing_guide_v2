@@ -1,0 +1,7 @@
+node_modules/
+.astro/
+.sd-tmp/
+build/
+dist-ssr/
+# dist/ is committed: dist/tokens.css is the generated token sheet copied
+# with the starter (rebuild it with npm run tokens:build, never hand-edit).

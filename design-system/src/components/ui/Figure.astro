@@ -1,0 +1,54 @@
+---
+// Figure. Semantic figure/figcaption with a quiet hairline frame and
+// reserved space: width and height are required (deliberate alt text
+// is required too — pass alt="" only for a decorative picture), and
+// an optional ratio reserves the box before the image loads. Caption
+// sits below the frame and never replaces alt text. Lazy/async
+// loading by default; use loading="eager" for an above-the-fold hero.
+// Fit cover crops photos to the frame; fit contain keeps diagrams
+// whole. No shadow, no JavaScript, no transitions. Visual styles live
+// in theme.css (.ds-figure, .ds-media) so the same classes work
+// outside this component.
+export interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  ratio?: '16x9' | '2x1' | '3x2' | '4x3' | '1x1';
+  fit?: 'cover' | 'contain';
+  caption?: string;
+  credit?: string;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync';
+  sizes?: string;
+  srcset?: string;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  ratio,
+  fit = 'cover',
+  caption,
+  credit,
+  loading = 'lazy',
+  decoding = 'async',
+  sizes,
+  srcset,
+  class: className,
+} = Astro.props;
+---
+<figure class:list={['ds-figure', className]}>
+  <div class:list={['ds-figure__frame', 'ds-media', ratio && `ds-media--${ratio}`, fit === 'contain' && 'ds-media--contain']}>
+    <img class="ds-media__img" src={src} alt={alt} width={width} height={height} loading={loading} decoding={decoding} sizes={sizes} srcset={srcset} />
+  </div>
+  {(caption || credit) && (
+    <figcaption class="ds-figure__caption">
+      {caption && <span class="ds-figure__text">{caption}</span>}
+      {credit && <span class="ds-figure__credit">Photo: {credit}</span>}
+    </figcaption>
+  )}
+</figure>

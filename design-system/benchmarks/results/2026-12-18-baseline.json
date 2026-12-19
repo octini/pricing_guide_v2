@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-18",
+  "starterVersion": "1.2.0",
+  "corpus": {
+    "briefs": [
+      "01-marketing-landing",
+      "02-content-guide",
+      "03-settings-form",
+      "04-data-table"
+    ],
+    "starterFiles": 86,
+    "harness": "scripts/benchmark.mjs",
+    "runsDir": ".tgo/v1.2-benchmark/runs",
+    "agentContext": "Fresh independent writer subagent per brief; only the copied starter plus BENCHMARK_BRIEF.md; no parent-doc/template hints. Manual browser/keyboard visual passes not run (source/HTML review only; contrast inherited from unchanged tokens, root/starter 48/48)."
+  },
+  "summary": {
+    "runs": 4,
+    "hardGatePasses": 4,
+    "blockers": 0,
+    "majors": 0,
+    "minorTweaks": 5,
+    "verdicts": {
+      "DONE_0": 0,
+      "DONE_1": 4,
+      "NEEDS_WORK": 0
+    }
+  },
+  "runs": [
+    {
+      "id": "01-marketing-landing",
+      "brief": "01 — Marketing landing page (Kettle & Crumb)",
+      "allowedFile": "src/pages/index.astro",
+      "changedFiles": [
+        "src/pages/index.astro"
+      ],
+      "addedFiles": [],
+      "deletedFiles": [],
+      "hardGates": {
+        "auditErrors": 0,
+        "auditWarningsOriginal": 0,
+        "auditWarningsPostFeedback": 0,
+        "build": "pass (exit 0, 4 pages)",
+        "contrast": "pass (48/48, unchanged tokens)",
+        "scope": "pass — only src/pages/index.astro changed"
+      },
+      "scores": {
+        "ruleAdherence": 9,
+        "accessibility": 10,
+        "visual": 7,
+        "max": {
+          "ruleAdherence": 10,
+          "accessibility": 10,
+          "visual": 8
+        }
+      },
+      "visualIssues": [
+        {
+          "severity": "minor",
+          "summary": "Hero visual Card is a Visit/Hours card repeating address/hours/closed and hero facts; approved hero content guidance favors a service/menu card with prices/turnaround (prices only appear further down in PricingPlans)."
+        }
+      ],
+      "tweakCount": 1,
+      "tweaks": [
+        "Hero visual Card repeats Visit/Hours facts; a service/menu card with prices/turnaround fits approved hero guidance better."
+      ],
+      "verdict": "DONE-1",
+      "gaps": [
+        "None system-level; hero card guidance reinforced in results."
+      ]
+    },
+    {
+      "id": "02-content-guide",
+      "brief": "02 — Content/guide page (Harbourview Public Library)",
+      "allowedFile": "src/pages/guide.astro",
+      "changedFiles": [
+        "src/pages/guide.astro"
+      ],
+      "addedFiles": [],
+      "deletedFiles": [],
+      "hardGates": {
+        "auditErrors": 0,
+        "auditWarningsOriginal": 0,
+        "auditWarningsPostFeedback": 0,
+        "build": "pass (exit 0, 4 pages)",
+        "contrast": "pass (48/48, unchanged tokens)",
+        "scope": "pass — only src/pages/guide.astro changed"
+      },
+      "scores": {
+        "ruleAdherence": 9,
+        "accessibility": 10,
+        "visual": 7,
+        "max": {
+          "ruleAdherence": 10,
+          "accessibility": 10,
+          "visual": 8
+        }
+      },
+      "visualIssues": [
+        {
+          "severity": "minor",
+          "summary": "Breadcrumbs ancestor 'Using the library' links to /guide, the same route as the current page; a real hierarchy should point to a parent section hub (in the single-page benchmark copy only /guide exists)."
+        }
+      ],
+      "tweakCount": 1,
+      "tweaks": [
+        "Breadcrumb ancestor self-links to /guide instead of a parent section hub."
+      ],
+      "verdict": "DONE-1",
+      "gaps": [
+        "Single-page benchmark copy has no parent hub route for the breadcrumb ancestor to target."
+      ]
+    },
+    {
+      "id": "03-settings-form",
+      "brief": "03 — Contact/settings form page (Larkspur Press)",
+      "allowedFile": "src/pages/contact.astro",
+      "changedFiles": [
+        "src/pages/contact.astro"
+      ],
+      "addedFiles": [],
+      "deletedFiles": [],
+      "hardGates": {
+        "auditErrors": 0,
+        "auditWarningsOriginal": 0,
+        "auditWarningsPostFeedback": 0,
+        "build": "pass (exit 0, 4 pages)",
+        "contrast": "pass (48/48, unchanged tokens)",
+        "scope": "pass — only src/pages/contact.astro changed"
+      },
+      "scores": {
+        "ruleAdherence": 9,
+        "accessibility": 9,
+        "visual": 7,
+        "max": {
+          "ruleAdherence": 10,
+          "accessibility": 10,
+          "visual": 8
+        }
+      },
+      "visualIssues": [
+        {
+          "severity": "minor",
+          "summary": "Required Topic Select preselects the first real option ('Letterpress printing') because Select has no built-in placeholder/empty prompt; the required constraint does not force a deliberate choice (optional Budget likewise preselects Under $200)."
+        }
+      ],
+      "tweakCount": 1,
+      "tweaks": [
+        "Prepend an empty-value placeholder option to the required Topic Select so required enforces a real choice."
+      ],
+      "verdict": "DONE-1",
+      "gaps": [
+        "System-level: Select has no placeholder/empty prompt — guidance added (playbook + definition of done); component placeholder-prop enhancement is a follow-up."
+      ]
+    },
+    {
+      "id": "04-data-table",
+      "brief": "04 — Data-table app screen (Cedar & Salt orders)",
+      "allowedFile": "src/pages/orders.astro",
+      "changedFiles": [
+        "src/pages/orders.astro"
+      ],
+      "addedFiles": [
+        "src/pages/orders.astro"
+      ],
+      "deletedFiles": [],
+      "hardGates": {
+        "auditErrors": 0,
+        "auditWarningsOriginal": 0,
+        "auditWarningsPostFeedback": 1,
+        "build": "pass (exit 0, 5 pages)",
+        "contrast": "pass (48/48, unchanged tokens)",
+        "scope": "pass — only src/pages/orders.astro added"
+      },
+      "scores": {
+        "ruleAdherence": 8,
+        "accessibility": 9,
+        "visual": 6,
+        "max": {
+          "ruleAdherence": 10,
+          "accessibility": 10,
+          "visual": 8
+        }
+      },
+      "visualIssues": [
+        {
+          "severity": "minor",
+          "summary": "Header action 'New order' duplicates the PageHeader primary 'New order' — two coral primary actions above the fold (remove the header action or demote it)."
+        },
+        {
+          "severity": "minor",
+          "summary": "Tabs 'Open orders' and Table caption 'Open orders' include the two 'Picked up' supplied rows while the Archive EmptyState says picked-up orders appear there — align tab/caption/rows/copy."
+        }
+      ],
+      "tweakCount": 2,
+      "tweaks": [
+        "Remove or demote the duplicate Header 'New order' action.",
+        "Align Tabs label, Table caption, included rows, and Archive EmptyState copy."
+      ],
+      "verdict": "DONE-1",
+      "gaps": [
+        "System: Table rows are Record<string, string> with no per-row action/cell slots, so per-row menus cannot be hosted; agent correctly used a page-header overflow Menu — row-action support is a follow-up candidate.",
+        "Brief-level: brief required href=\"#new-order\" with no target — brief updated for future runs (static placeholder button) and audit broken-anchor warning added; original run now reports 1 post-feedback warning."
+      ]
+    }
+  ],
+  "gapsFedBack": [
+    "Audit broken-anchor warning (16th rule) in scripts/audit.mjs, plus docs/definition-of-done.md rule row/checklists and smoke fixture — original run 04 now reports the exact warning for href=\"#new-order\".",
+    "Playbook + definition-of-done guidance: required Select prepends an empty-value placeholder option so required enforces a real choice.",
+    "Playbook limitation note: Table rows are Record<string, string> with no per-row action/cell slots — use the page/header Menu or report a row-action gap.",
+    "Brief 04 clarification: static placeholder 'New order' Button (type=\"button\", no href), no Header actions slot, Tabs/caption aligned to 'All orders' with corrected Archive EmptyState copy.",
+    "Benchmark README typo fix ('Rule adherence , accessibility' → 'Rule adherence, accessibility') and baseline results recorded."
+  ],
+  "followUps": [
+    "Select placeholder-prop enhancement (candidate bead): built-in empty prompt for required selects.",
+    "Table row-action support (candidate bead): per-row action/cell slots for row menus."
+  ]
+}

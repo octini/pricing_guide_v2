@@ -1,0 +1,90 @@
+---
+// HeroStatement section recipe (typographic hero). The other half of
+// the hero pair with HeroSplit: a left-aligned, type-only hero for
+// pages with nothing real to show yet — no visual slot, no placeholder
+// screenshot, no gradient. Static recipe composed from existing
+// tokens, the Button primitive, and the type-role classes — no new
+// tokens, no custom animation (reduced motion is inherited from the
+// primitives it composes; this file adds no motion of its own).
+import Button from '../components/ui/Button.astro';
+
+export interface Props {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  lede: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  facts?: string[];
+  headingLevel?: 1 | 2;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  lede,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+  facts,
+  headingLevel = 1,
+} = Astro.props;
+
+const uid = 'ds-herostatement-' + Math.random().toString(36).slice(2, 8);
+const headingId = `${uid}-title`;
+const Heading = ('h' + headingLevel) as 'h1' | 'h2';
+---
+<section id={id} class="ds-section ds-hero-statement" data-recipe="hero-statement" aria-labelledby={headingId}>
+  <div class="ds-container">
+    <div class="ds-hero-statement__copy">
+      {eyebrow && <p class="ds-type-eyebrow ds-hero-statement__eyebrow">{eyebrow}</p>}
+      <Heading id={headingId} class="ds-type-display ds-measure-lede">{title}</Heading>
+      <p class="ds-type-body ds-measure-lede">{lede}</p>
+      <div class="ds-hero-statement__actions">
+        <Button href={primaryHref}>{primaryLabel}</Button>
+        {secondaryLabel && secondaryHref && <Button variant="secondary" href={secondaryHref}>{secondaryLabel}</Button>}
+      </div>
+      {facts && facts.length > 0 && (
+        <ul class="ds-hero-statement__facts ds-type-body-sm">
+          {facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ds-hero-statement__copy {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .ds-hero-statement__copy p,
+  .ds-hero-statement__copy h1,
+  .ds-hero-statement__copy h2 {
+    margin: 0;
+  }
+  .ds-hero-statement__eyebrow {
+    color: var(--muted);
+  }
+  .ds-hero-statement__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ds-hero-statement__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 1rem 0 0;
+    border-top: var(--border-hairline) solid var(--border);
+    color: var(--muted);
+  }
+</style>

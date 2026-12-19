@@ -1,0 +1,93 @@
+---
+// FormCta section recipe (compact contact CTA). Approved composition:
+// editorial copy beside a quiet Card holding a fixed Name / Email
+// address / Message form (visible labels, required markers, and
+// autocomplete built in; the submit is never disabled; unique ids).
+// Static recipe composed from existing components (Card, Input,
+// Textarea, Button), tokens, and type-role classes only; no custom
+// JS — post the form by pointing `action` at a real endpoint.
+import Card from '../components/ui/Card.astro';
+import Input from '../components/ui/Input.astro';
+import Textarea from '../components/ui/Textarea.astro';
+import Button from '../components/ui/Button.astro';
+
+export interface Props {
+  id?: string;
+  label?: string;
+  title: string;
+  lede?: string;
+  submitLabel?: string;
+  action?: string;
+  note?: string;
+}
+
+const { id, label, title, lede, submitLabel = 'Send message', action = '#', note } = Astro.props;
+
+const uid = 'ds-formcta-' + Math.random().toString(36).slice(2, 8);
+const headingId = `${uid}-title`;
+---
+<section id={id} class="ds-section ds-formcta" data-recipe="form-cta" aria-labelledby={headingId}>
+  <div class="ds-container">
+    <div class="ds-formcta__grid">
+      <div class="ds-formcta__copy">
+        {label && <p class="ds-type-eyebrow ds-formcta__label">{label}</p>}
+        <h2 id={headingId} class="ds-type-h2">{title}</h2>
+        {lede && <p class="ds-type-body ds-measure-lede">{lede}</p>}
+      </div>
+      <div class="ds-formcta__formwrap" data-voice="quiet">
+        <Card as="div" class="ds-formcta__card">
+          <form class="ds-formcta__form" action={action} method="post">
+            <div class="ds-stack">
+              <Input label="Name" name="name" id={`${uid}-name`} autocomplete="name" required />
+              <Input label="Email address" name="email" type="email" id={`${uid}-email`} autocomplete="email" required />
+              <Textarea label="Message" name="message" id={`${uid}-message`} rows={4} required />
+              <div>
+                <Button type="submit">{submitLabel}</Button>
+              </div>
+            </div>
+          </form>
+        </Card>
+        {note && <p class="ds-type-caption ds-formcta__note">{note}</p>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ds-formcta__grid {
+    display: grid;
+    gap: var(--layout-gutter);
+  }
+  .ds-formcta__copy {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .ds-formcta__copy p,
+  .ds-formcta__copy h2 {
+    margin: 0;
+  }
+  .ds-formcta__label {
+    color: var(--muted);
+  }
+  .ds-formcta__formwrap {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ds-formcta__formwrap :global(.ds-formcta__card) {
+    width: 100%;
+  }
+  .ds-formcta__form {
+    display: grid;
+    gap: 1rem;
+  }
+  .ds-formcta__note {
+    margin: 0;
+    color: var(--muted);
+  }
+  @media (min-width: 56rem) {
+    .ds-formcta__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+// RadioGroup. Native radio group in a fieldset/legend, vertical 44px
+// (2.75rem) option rows. Optional per-option description linked via
+// aria-describedby; group help is muted and group error uses
+// status-error-strong (both linked on every radio input; the error
+// replaces help). Native required semantics. No JS, no transitions.
+// Quiet hairline circle with an accent fill and accent-ink inner dot
+// when selected.
+export interface RadioOption {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+
+export interface Props {
+  legend: string;
+  name: string;
+  id?: string;
+  options: RadioOption[];
+  value?: string;
+  required?: boolean;
+  help?: string;
+  error?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  legend, name, id, options, value,
+  required = false, help, error,
+  class: className, ...rest
+} = Astro.props;
+
+const groupId = id ?? `radio-${name}-${Math.random().toString(36).slice(2, 8)}`;
+const helpId = `${groupId}-help`;
+const errorId = `${groupId}-error`;
+const described = error ? errorId : help ? helpId : undefined;
+---
+<fieldset {...rest} class:list={['ds-radio-group', { 'ds-radio-group--error': error }, className]} id={groupId}>
+  <legend class="ds-radio-group__legend">{legend}{required && <span class="ds-radio-group__req" aria-hidden="true"> *</span>}</legend>
+  {help && !error && <p class="ds-radio-group__help" id={helpId}>{help}</p>}
+  <div class="ds-radio-group__options">
+    {options.map((option, index) => {
+      const optionId = `${groupId}-${index}`;
+      const descriptionId = option.description ? `${optionId}-description` : undefined;
+      const optionDescribedBy = [described, descriptionId].filter(Boolean).join(' ') || undefined;
+      return (
+        <div class:list={['ds-radio-group__option', { 'ds-radio-group__option--disabled': option.disabled }]}>
+          <label class="ds-radio-group__label" for={optionId}>
+            <input class="ds-radio-group__input" type="radio" id={optionId} name={name} value={option.value} checked={value === option.value} disabled={option.disabled} required={required} aria-invalid={error ? 'true' : undefined} aria-describedby={optionDescribedBy} />
+            <span class="ds-radio-group__dot" aria-hidden="true"></span>
+            <span class="ds-radio-group__text">{option.label}</span>
+          </label>
+          {option.description && <p class="ds-radio-group__description" id={descriptionId}>{option.description}</p>}
+        </div>
+      );
+    })}
+  </div>
+  {error && <p class="ds-radio-group__error" id={errorId}>{error}</p>}
+</fieldset>
+
+<style>
+  .ds-radio-group { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 0.5rem; }
+  .ds-radio-group__legend { padding: 0; font-family: var(--font-body); font-size: var(--type-body-sm-size); font-weight: 600; line-height: var(--type-body-sm-leading); letter-spacing: var(--type-body-sm-tracking); color: var(--ink); }
+  .ds-radio-group__req { color: var(--accent-strong); }
+  .ds-radio-group__help { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-radio-group__options { display: grid; gap: 0.25rem; }
+  .ds-radio-group__label { position: relative; display: flex; align-items: flex-start; gap: 0.625rem; min-height: 2.75rem; padding: 0.5rem 0; cursor: pointer; }
+  .ds-radio-group__input { position: absolute; opacity: 0; width: 1.25rem; height: 1.25rem; margin: 0; }
+  .ds-radio-group__dot { position: relative; flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-pill); background-color: var(--paper); }
+  .ds-radio-group__input:hover + .ds-radio-group__dot { border-color: var(--accent-strong); }
+  .ds-radio-group__input:focus-visible + .ds-radio-group__dot { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-radio-group__input:checked + .ds-radio-group__dot { background-color: var(--accent); border-color: var(--accent); }
+  .ds-radio-group__input:checked + .ds-radio-group__dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.5rem; height: 0.5rem; border-radius: var(--radius-pill); background-color: var(--accent-ink); transform: translate(-50%, -50%); }
+  .ds-radio-group__input[aria-invalid="true"] + .ds-radio-group__dot { border-color: var(--status-error-strong); }
+  .ds-radio-group__input[aria-invalid="true"]:hover + .ds-radio-group__dot { border-color: var(--status-error-strong); }
+  .ds-radio-group__option--disabled .ds-radio-group__label { cursor: not-allowed; opacity: 0.55; }
+  .ds-radio-group__text { font-family: var(--font-body); font-size: var(--type-body-size); font-weight: var(--type-body-weight); line-height: var(--type-body-leading); letter-spacing: var(--type-body-tracking); color: var(--ink); }
+  .ds-radio-group__description { margin: 0; padding-left: calc(1.25rem + 0.625rem); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-radio-group__error { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); font-weight: 600; color: var(--status-error-strong); }
+</style>

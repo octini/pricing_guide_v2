@@ -11,11 +11,13 @@ export type BadgeVariant = 'accent' | 'neutral' | 'outline';
 export interface Props {
   variant?: BadgeVariant;
   icon?: IconName;
+  class?: string;
+  [key: string]: unknown;
 }
 
-const { variant = 'neutral', icon } = Astro.props;
+const { variant = 'neutral', icon, class: className, ...rest } = Astro.props;
 ---
-<span class={['ds-badge', `ds-badge--${variant}`].join(' ')}>
+<span {...rest} class={['ds-badge', `ds-badge--${variant}`, className].filter(Boolean).join(' ')}>
   {icon && <Icon name={icon} size={12} />}
   <slot />
 </span>
@@ -30,9 +32,9 @@ const { variant = 'neutral', icon } = Astro.props;
     border: var(--border-punch) solid transparent;
     box-shadow: 2px 2px 0 var(--ink);
     font-family: var(--font-body);
-    font-size: 0.75rem;
+    font-size: var(--type-caption-size);
     font-weight: 600;
-    line-height: 1.4;
+    line-height: var(--type-caption-leading);
     white-space: nowrap;
   }
   .ds-badge--accent { background-color: var(--accent-soft); color: var(--accent-strong); border-color: var(--ink); }

@@ -1,0 +1,120 @@
+---
+// Avatar. Quiet hairline identity for a person (circle) or an entity
+// (square): a photo cropped to cover, accent-soft initials as the
+// fallback, and a fixed box at every size so a photo, initials, or a
+// failed photo never shifts the row. Not interactive — never a button.
+// No presence/status dot, badge, or tooltip in v1. Initials are derived
+// from `name` (first letter of the first word plus first letter of the
+// last word). Sizes: sm 24px, md 32px (default), lg 40px, xl 48px.
+// Island contract: none required in v1 — server-rendered Astro plus a
+// tiny bundled fallback script; a framework renderer would use
+// <Avatar client:load name="Ada Lovelace" />. No transitions.
+// Initials read accent-strong on accent-soft (8.50 light / 7.33 dark,
+// existing AA pair) in both modes through semantic tokens.
+export interface Props {
+  name: string;
+  src?: string;
+  alt?: string;
+  decorative?: boolean;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  shape?: 'circle' | 'square';
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  name,
+  src,
+  alt,
+  decorative = false,
+  size = 'md',
+  shape = 'circle',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const words = name.trim().split(/\s+/).filter((word) => /[A-Za-z0-9]/.test(word));
+const letterOf = (word: string): string => {
+  const match = word.match(/[A-Za-z]/);
+  return match ? match[0].toUpperCase() : '';
+};
+const initials = words.length > 1
+  ? `${letterOf(words[0] ?? '')}${letterOf(words[words.length - 1] ?? '')}`
+  : letterOf(words[0] ?? '');
+const imgAlt = decorative ? '' : (alt ?? name);
+---
+<span
+  class:list={['ds-avatar', `ds-avatar--${size}`, `ds-avatar--${shape}`, className]}
+  data-ds-avatar
+  aria-hidden={decorative ? 'true' : undefined}
+  role={!decorative && !src ? 'img' : undefined}
+  aria-label={!decorative && !src ? name : undefined}
+  {...rest}
+>
+  <span class="ds-avatar__initials" aria-hidden="true">{initials}</span>
+  {src && <img class="ds-avatar__img" src={src} alt={imgAlt} loading="lazy" decoding="async" data-ds-avatar-img />}
+</span>
+
+{src && (
+  <script>
+    // Fallback: a broken avatar photo hides the img and reveals the
+    // initials underneath. Bound once per root; no motion.
+    document.querySelectorAll('[data-ds-avatar]').forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.dsAvatarBound === 'true') return;
+      root.dataset.dsAvatarBound = 'true';
+      const img = root.querySelector('[data-ds-avatar-img]');
+      if (!(img instanceof HTMLImageElement)) return;
+      if (img.complete && img.naturalWidth === 0) root.classList.add('is-fallback');
+      img.addEventListener('error', () => root.classList.add('is-fallback'), { once: true });
+    });
+  </script>
+)}
+
+<style>
+  .ds-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--paper-raised);
+    vertical-align: middle;
+  }
+  .ds-avatar--square { border-radius: var(--radius-card); }
+  .ds-avatar--sm { width: 1.5rem; height: 1.5rem; }
+  .ds-avatar--md { width: 2rem; height: 2rem; }
+  .ds-avatar--lg { width: 2.5rem; height: 2.5rem; }
+  .ds-avatar--xl { width: 3rem; height: 3rem; }
+  .ds-avatar__initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 700;
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  .ds-avatar--lg .ds-avatar__initials,
+  .ds-avatar--xl .ds-avatar__initials {
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    letter-spacing: var(--type-body-sm-tracking);
+  }
+  .ds-avatar__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ds-avatar.is-fallback .ds-avatar__img { display: none; }
+</style>

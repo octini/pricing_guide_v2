@@ -1,0 +1,60 @@
+---
+// QuoteSection section recipe (single pull quote). Approved
+// composition: one editorial quote with an eyebrow label and a
+// name/role/org caption in a semantic figure — never a carousel,
+// avatars, or decorative quote glyphs. Static recipe composed from
+// existing tokens and type-role classes only; no custom animation
+// (reduced motion is inherited; this file adds no motion of its own).
+export interface Props {
+  id?: string;
+  label?: string;
+  quote: string;
+  name: string;
+  role?: string;
+  org?: string;
+}
+
+const { id, label, quote, name, role, org } = Astro.props;
+---
+<section id={id} class="ds-section ds-quote" data-recipe="quote-section" aria-label="Quote">
+  <div class="ds-container ds-container--narrow">
+    <figure class="ds-quote__figure">
+      {label && <p class="ds-type-eyebrow ds-quote__label">{label}</p>}
+      <blockquote class="ds-quote__blockquote">
+        <p class="ds-type-h2 ds-quote__text">&ldquo;{quote}&rdquo;</p>
+      </blockquote>
+      <figcaption class="ds-type-body-sm ds-quote__caption">
+        <strong class="ds-quote__name">{name}</strong>
+        {(role || org) && <span class="ds-quote__meta"> — {[role, org].filter(Boolean).join(', ')}</span>}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ds-quote__figure {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  .ds-quote__label,
+  .ds-quote__text,
+  .ds-quote__caption {
+    margin: 0;
+  }
+  .ds-quote__label {
+    color: var(--muted);
+  }
+  .ds-quote__blockquote {
+    margin: 0;
+  }
+  .ds-quote__text {
+    max-width: var(--measure-prose);
+  }
+  .ds-quote__caption {
+    color: var(--muted);
+  }
+  .ds-quote__name {
+    color: var(--ink);
+  }
+</style>

@@ -1,23 +1,185 @@
 ---
 // Base layout. Single global theme.css import for the whole system.
 // Every page renders through here; components must not import theme.css.
+// Theming: `meta[name="color-scheme"]` first, then a blocking inline
+// pre-paint script, settles the theme before first paint — no FOUC/flash.
+// The script validates the stored `ds-theme` value (light/dark only,
+// anything else means System), falls back to `prefers-color-scheme` in
+// System mode, toggles `.dark` and `data-theme-mode` on <html>, and
+// updates the meta content. Storage/media access is try/catch guarded.
+// The legacy `dark` prop still seeds the initial class, but the
+// pre-paint script resolves the stored/system theme and may override it;
+// prefer the persisted preference over the prop. No page currently
+// passes `dark`. Without JavaScript the page rests in light tokens.
+//
+// Metadata defaults: Base ships sensible title/description/lang
+// defaults, brand icon links, light/dark theme-color metas, and Open
+// Graph / Twitter tags. Brand theme colors are token-derived: the
+// semantic paper aliases in tokens/tokens.json resolve to their
+// primitive values at build time, so no literal colour values live in
+// this file.
+// URL policy (absolute only): canonical and share-image URLs resolve
+// through `Astro.site` (the `site` option in astro.config) and must be
+// http/https. Without a configured site, a relative canonical/image
+// value emits no canonical or image tags at all — never a bare
+// relative path and never a development origin. Pass absolute URLs in
+// props to override.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import '../styles/theme.css';
+
+// Token-derived brand theme colors. Read tokens/tokens.json at build
+// time and resolve the semantic paper aliases (light -> primitive
+// paper 50, dark -> primitive paper 900) so the defaults track the
+// token source of truth instead of duplicating literal values here.
+function readTokenStore(): any {
+  const candidates: string[] = [];
+  try {
+    candidates.push(join(process.cwd(), 'tokens', 'tokens.json'));
+  } catch {
+    // process cwd unavailable; fall through to the module-relative path
+  }
+  try {
+    candidates.push(fileURLToPath(new URL('../../tokens/tokens.json', import.meta.url)));
+  } catch {
+    // module URL unavailable in this runtime; cwd candidate above applies
+  }
+  for (const candidate of candidates) {
+    try {
+      if (existsSync(candidate)) return JSON.parse(readFileSync(candidate, 'utf8'));
+    } catch {
+      // try the next candidate
+    }
+  }
+  return undefined;
+}
+
+function resolveTokenAlias(store: any, alias: unknown): string | undefined {
+  if (typeof alias !== 'string') return undefined;
+  const match = /^\{(.+)\}$/.exec(alias.trim());
+  if (!match) return alias;
+  let node: any = store;
+  for (const part of match[1].split('.')) {
+    node = node?.[part];
+    if (node == null) return undefined;
+  }
+  if (typeof node === 'string') return node;
+  return typeof node?.$value === 'string' ? node.$value : undefined;
+}
+
+const tokenStore = readTokenStore();
+const DEFAULT_LIGHT_THEME =
+  resolveTokenAlias(tokenStore, tokenStore?.semantic?.light?.paper?.$value) ??
+  tokenStore?.primitive?.paper?.['50']?.$value;
+const DEFAULT_DARK_THEME =
+  resolveTokenAlias(tokenStore, tokenStore?.semantic?.dark?.paper?.$value) ??
+  tokenStore?.primitive?.paper?.['900']?.$value;
 
 export interface Props {
   title?: string;
+  description?: string;
+  lang?: string;
+  canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  siteName?: string;
+  type?: string;
+  themeColorLight?: string;
+  themeColorDark?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   dark?: boolean;
 }
 
-const { title = 'Design system', dark = false } = Astro.props;
+const {
+  title = 'Trio + Punch — Design system',
+  description = 'Warm paper, plum ink, and a little punch. A portable, accessible design system built on semantic tokens.',
+  lang = 'en',
+  canonical,
+  image = '/og-card.png',
+  imageAlt = 'Trio + Punch — warm paper, plum ink, and a little punch.',
+  siteName = 'Trio + Punch',
+  type = 'website',
+  themeColorLight = DEFAULT_LIGHT_THEME,
+  themeColorDark = DEFAULT_DARK_THEME,
+  imageWidth = 1200,
+  imageHeight = 630,
+  dark = false,
+} = Astro.props;
+
+function absoluteUrl(value?: string) {
+  if (!value) return undefined;
+  try {
+    const parsed = Astro.site ? new URL(value, Astro.site) : new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+const canonicalUrl = absoluteUrl(canonical);
+const imageUrl = absoluteUrl(image);
 ---
 <!doctype html>
-<html lang="en" class:list={[{ dark }]}>
+<html lang={lang} class:list={[{ dark }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        var stored = null;
+        try {
+          stored = window.localStorage.getItem('ds-theme');
+        } catch (error) {
+          stored = null;
+        }
+        if (stored !== 'light' && stored !== 'dark') stored = null;
+        var readStored = stored;
+        var mode = readStored || 'system';
+        var prefersDark = false;
+        try {
+          prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (error) {
+          prefersDark = false;
+        }
+        var resolvedDark = readStored ? readStored === 'dark' : prefersDark;
+        var root = document.documentElement;
+        root.dataset.themeMode = mode;
+        root.classList.toggle('dark', resolvedDark);
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', readStored || 'light dark');
+      })();
+    </script>
     <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta name="theme-color" content={themeColorLight} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColorDark} media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta property="og:image:width" content={String(imageWidth)} />}
+    {imageUrl && <meta property="og:image:height" content={String(imageHeight)} />}
+    {imageUrl && <meta property="og:image:alt" content={imageAlt} />}
+    {imageUrl && <meta name="twitter:card" content="summary_large_image" />}
+    {imageUrl && <meta name="twitter:title" content={title} />}
+    {imageUrl && <meta name="twitter:description" content={description} />}
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    {imageUrl && <meta name="twitter:image:alt" content={imageAlt} />}
   </head>
   <body>
+    <!-- Skip link is the first focusable element. Pages must render
+         <main id="main-content" tabindex="-1"> as their main landmark. -->
+    <a class="ds-skip-link" href="#main-content">Skip to main content</a>
     <slot />
   </body>
 </html>

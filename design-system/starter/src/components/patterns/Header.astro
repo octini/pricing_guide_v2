@@ -1,0 +1,135 @@
+---
+// Site Header pattern. Sticky paper bar: brand mark, responsive Nav, optional action slot. Below 56rem (layout md token, keep in step) the nav + actions collapse into a non-modal in-flow disclosure panel controlled by a quiet hairline Menu/Close button (aria-expanded + aria-controls). Site navigation remains ordinary nav/list/anchors (never role=menu; action Menu component is separate). Without JavaScript the toggle stays hidden and nav/actions remain visible/stacked. Escape, outside click, focus leaving header, link activation, and crossing to the 56rem breakpoint close; no focus trap, scroll lock, or animation. The live page header demonstrates the pattern (lab section data-lab="mobile-nav").
+import Nav, { type NavItem } from '../ui/Nav.astro';
+import Icon from '../ui/Icon.astro';
+
+export interface Props {
+  brandLabel?: string;
+  brandHref?: string;
+  items: NavItem[];
+  navLabel?: string;
+}
+
+const { brandLabel = 'Studio', brandHref = '/', items, navLabel = 'Primary' } = Astro.props;
+const navId = 'ds-site-nav-' + Math.random().toString(36).slice(2, 8);
+---
+<header class="ds-sitehead" data-ds-sitehead>
+  <div class="ds-sitehead__inner">
+    <a class="ds-sitehead__brand" href={brandHref}>
+      <span class="ds-sitehead__mark" aria-hidden="true"></span>
+      {brandLabel}
+    </a>
+    <button
+      type="button"
+      class="ds-sitehead__toggle"
+      aria-expanded="false"
+      aria-controls={navId}
+      data-ds-nav-toggle
+      hidden
+    >
+      <span class="ds-sitehead__toggle-icon ds-sitehead__toggle-icon--open" aria-hidden="true"><Icon name="menu" size={18} /></span>
+      <span class="ds-sitehead__toggle-icon ds-sitehead__toggle-icon--close" aria-hidden="true"><Icon name="close" size={18} /></span>
+      <span class="ds-sitehead__toggle-label ds-sitehead__toggle-label--open">Menu</span>
+      <span class="ds-sitehead__toggle-label ds-sitehead__toggle-label--close">Close</span>
+    </button>
+    <div class="ds-sitehead__panel" id={navId} data-ds-nav-panel>
+      <Nav items={items} ariaLabel={navLabel} />
+      {Astro.slots.has('actions') && (
+        <div class="ds-sitehead__actions">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  </div>
+</header>
+
+<script>
+  document.querySelectorAll('[data-ds-sitehead]').forEach((root) => {
+    if (!(root instanceof HTMLElement) || root.dataset.dsSiteheadBound === 'true') return;
+    const toggle = root.querySelector('[data-ds-nav-toggle]');
+    const panel = root.querySelector('[data-ds-nav-panel]');
+    if (!(toggle instanceof HTMLButtonElement) || !(panel instanceof HTMLElement)) return;
+    root.dataset.dsSiteheadBound = 'true';
+    root.classList.add('is-enhanced');
+    toggle.hidden = false;
+
+    const desktop = window.matchMedia('(min-width: 56rem)');
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    function setOpen(open: boolean, returnFocus: boolean) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open && returnFocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+      setOpen(!isOpen(), false);
+    });
+
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault();
+        setOpen(false, true);
+      }
+    });
+
+    root.addEventListener('focusout', (event) => {
+      if (!isOpen()) return;
+      const next = event.relatedTarget;
+      if (next instanceof Node) {
+        if (root.contains(next)) return;
+        setOpen(false, false);
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!isOpen()) return;
+      const target = event.target;
+      if (target instanceof Node && root.contains(target)) return;
+      setOpen(false, false);
+    });
+
+    panel.addEventListener('click', (event) => {
+      if (!isOpen()) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest('a')) setOpen(false, false);
+    });
+
+    desktop.addEventListener('change', () => {
+      if (desktop.matches && isOpen()) setOpen(false, false);
+    });
+  });
+</script>
+
+<style>
+  .ds-sitehead { position: sticky; top: 0; z-index: 10; background-color: var(--paper); border-bottom: var(--border-hairline) solid var(--border); }
+  .ds-sitehead__inner { display: flex; align-items: center; gap: 1rem; max-width: var(--layout-container-page); margin: 0 auto; padding: 0.625rem var(--layout-gutter); }
+  .ds-sitehead__brand { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: auto; font-family: var(--font-display); font-weight: 700; font-size: var(--type-body-size); line-height: var(--type-body-leading); color: var(--ink); text-decoration: none; }
+  .ds-sitehead__mark { width: 0.875rem; height: 0.875rem; border-radius: var(--radius-pill); background-color: var(--accent-strong); }
+  .ds-sitehead__brand:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-sitehead__panel { display: contents; }
+  .ds-sitehead__toggle { display: none; align-items: center; justify-content: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.75rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-pill); background-color: var(--paper-raised); color: var(--ink); font-family: var(--font-body); font-size: var(--type-body-sm-size); font-weight: 600; line-height: var(--type-body-sm-leading); letter-spacing: var(--type-body-sm-tracking); cursor: pointer; }
+  .ds-sitehead__toggle:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+  .ds-sitehead__toggle:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-sitehead__toggle-icon { display: inline-flex; }
+  .ds-sitehead__toggle-icon--close,
+  .ds-sitehead__toggle-label--close { display: none; }
+  .ds-sitehead__toggle[aria-expanded='true'] .ds-sitehead__toggle-icon--open,
+  .ds-sitehead__toggle[aria-expanded='true'] .ds-sitehead__toggle-label--open { display: none; }
+  .ds-sitehead__toggle[aria-expanded='true'] .ds-sitehead__toggle-icon--close { display: inline-flex; }
+  .ds-sitehead__toggle[aria-expanded='true'] .ds-sitehead__toggle-label--close { display: inline; }
+  .ds-sitehead__actions { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+  @media (max-width: 55.99rem) {
+    .ds-sitehead__inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; row-gap: 0; }
+    .ds-sitehead__brand { grid-column: 1; grid-row: 1; margin-right: 0; min-width: 0; }
+    .ds-sitehead__panel { display: grid; grid-column: 1 / -1; grid-row: 2; gap: 0.5rem; margin-top: 0.625rem; padding-top: 0.625rem; border-top: var(--border-hairline) solid var(--border); }
+    .ds-sitehead.is-enhanced .ds-sitehead__toggle { display: inline-flex; grid-column: 2; grid-row: 1; justify-self: end; }
+    .ds-sitehead.is-enhanced .ds-sitehead__panel { display: none; }
+    .ds-sitehead.is-enhanced .ds-sitehead__toggle[aria-expanded='true'] ~ .ds-sitehead__panel { display: grid; }
+    .ds-sitehead__panel :global(.ds-nav__list) { display: grid; gap: 0.25rem; }
+    .ds-sitehead__panel :global(.ds-nav__link) { display: flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 0.75rem; border-bottom: 0; border-radius: var(--radius-sm); }
+    .ds-sitehead__panel :global(.ds-nav__link[aria-current='page']) { background-color: var(--accent-soft); color: var(--accent-strong); font-weight: 700; border-bottom: 0; }
+    .ds-sitehead__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.5rem; border-top: var(--border-hairline) solid var(--border); }
+    .ds-sitehead__actions :global(.ds-btn) { flex: 1 1 auto; justify-content: center; min-height: 2.75rem; }
+  }
+</style>

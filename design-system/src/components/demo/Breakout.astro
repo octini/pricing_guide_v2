@@ -1,0 +1,60 @@
+---
+// Breakout demo (QUARANTINE). Neobrutalist voice — thick borders, hard
+// shadows, stickers, drift, dot-grid — lives ONLY in this file and renders
+// ONLY when PUBLIC_DS_BREAKOUT="1". Core components never import it and
+// carry none of its tokens; flag-off builds render zero breakout styles.
+const enabled = import.meta.env.PUBLIC_DS_BREAKOUT === '1';
+---
+{enabled && (
+  <section class="ds-breakout" aria-label="Breakout style demo (gated)">
+    <p class="ds-breakout__sticker">demo only</p>
+    <h2 class="ds-breakout__title">Breakout voice</h2>
+    <p class="ds-breakout__body">Thick borders, hard shadows, drift — quarantined here.</p>
+    <button type="button" class="ds-breakout__btn">Sticker button</button>
+  </section>
+)}
+
+<style>
+  .ds-breakout {
+    padding: 2rem;
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    background-color: var(--paper-raised);
+    background-image: radial-gradient(var(--muted) 1px, transparent 1px);
+    background-size: 12px 12px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .ds-breakout__sticker {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.25rem 0.75rem;
+    border: 3px solid var(--ink);
+    border-radius: 100px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+    box-shadow: 4px 4px 0 var(--ink);
+    animation: ds-drift 3s ease-in-out infinite alternate;
+  }
+  .ds-breakout__title { margin: 0; font-size: 2rem; }
+  .ds-breakout__body { color: var(--muted); }
+  .ds-breakout__btn {
+    padding: 0.75rem 1.5rem;
+    border: 3px solid var(--ink);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+    box-shadow: 4px 4px 0 var(--ink);
+    cursor: pointer;
+  }
+  .ds-breakout__btn:active { transform: translate(4px, 4px); box-shadow: none; }
+  @keyframes ds-drift {
+    from { transform: rotate(-3deg) translateY(0); }
+    to { transform: rotate(2deg) translateY(-4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-breakout__sticker { animation: none; }
+  }
+</style>

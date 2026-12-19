@@ -1,0 +1,669 @@
+---
+// Homepage route `/` (v1.3). Static page over the v1.3 system: existing
+// Base/Header/Footer/Button/Badge/Icon only, semantic tokens only, no
+// new JS, no new tokens, no external assets.
+import Base from '../layouts/Base.astro';
+import Header from '../components/patterns/Header.astro';
+import Footer from '../components/patterns/Footer.astro';
+import Button from '../components/ui/Button.astro';
+import Badge from '../components/ui/Badge.astro';
+import Icon from '../components/ui/Icon.astro';
+
+const navItems = [
+  { href: '#top', label: 'Overview', current: true },
+  { href: '/design', label: 'Lab' },
+  { href: '#start', label: 'Start' },
+  { href: '#index', label: 'Index' },
+];
+
+const swatches = [
+  { name: 'paper', label: 'paper', token: '--paper' },
+  { name: 'ink', label: 'ink', token: '--ink' },
+  { name: 'coral', label: 'coral', token: '--accent' },
+  { name: 'periwinkle', label: 'periwinkle', token: '--support-1' },
+  { name: 'mint', label: 'mint', token: '--support-2' },
+];
+---
+<Base title="Trio + Punch — Design system v1.3">
+  <Header brandLabel="Trio + Punch" brandHref="/" items={navItems}>
+    <span slot="actions"><Button size="sm" href="/design">Open lab</Button></span>
+  </Header>
+  <main id="main-content" tabindex="-1" class="ds-home">
+    <section class="ds-home__hero" id="top" aria-labelledby="home-title">
+      <div class="ds-home__inner">
+        <div class="ds-home__hero-grid">
+          <div>
+            <p class="ds-home__eyebrow">Portable design system <span aria-hidden="true">·</span> v1.3</p>
+            <h1 id="home-title" class="ds-home__title">Warm paper, plum ink, and a little punch.</h1>
+            <p class="ds-home__lede">An original design system built on cream paper and plum ink, one coral accent, periwinkle and mint supports, and a punch voice that shows up in the borders. Accessible by default, portable by design.</p>
+            <div class="ds-home__actions">
+              <Button href="/design">Explore the component lab</Button>
+              <Button variant="secondary" href="#start">See how to start</Button>
+            </div>
+            <p class="ds-home__facts">27 primitives <span aria-hidden="true">·</span> 7 patterns <span aria-hidden="true">·</span> 80 contrast checks pass AA</p>
+          </div>
+          <div class="ds-home__specimen" role="group" aria-label="System specimen">
+            <div class="ds-home__specimen-type">
+              <p class="ds-home__specimen-aa" aria-hidden="true">Aa</p>
+              <p class="ds-home__specimen-meta"><strong>Bricolage Grotesque</strong><br />display · Inter body</p>
+            </div>
+            <ul class="ds-home__palette" aria-label="Palette trio">
+              {swatches.map((s) => (
+                <li>
+                  <span class={`ds-home__swatch ds-home__swatch--${s.name}`} aria-hidden="true"></span>
+                  <span class="ds-home__swatch-label">{s.label}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="ds-home__specimen-controls">
+              <p class="ds-home__specimen-controls-label">Punch default</p>
+              <div class="ds-home__specimen-controls-row">
+                <Button size="sm" href="#start">Primary</Button>
+                <Badge variant="accent" icon="check">New</Badge>
+                <Badge variant="outline">Quiet</Badge>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-home__identity" id="identity" aria-labelledby="identity-title">
+      <div class="ds-home__inner">
+        <div class="ds-home__split">
+          <p class="ds-home__label">Identity</p>
+          <div class="ds-home__split-content">
+            <h2 id="identity-title" class="ds-home__h2">Three colours, two typefaces, one voice.</h2>
+            <div class="ds-home__row">
+              <h3 class="ds-home__h3">Palette trio</h3>
+              <div>
+                <p class="ds-home__row-copy">One coral ramp is the single accent knob; periwinkle and mint stay fixed. No hue outside the trio, in light or dark.</p>
+                <ul class="ds-home__chips">
+                  {swatches.map((s) => (
+                    <li>
+                      <span class={`ds-home__swatch ds-home__swatch--${s.name}`} aria-hidden="true"></span>
+                      <code>{s.token}</code>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div class="ds-home__row">
+              <h3 class="ds-home__h3">Type pair</h3>
+              <p class="ds-home__row-copy"><strong>Bricolage Grotesque</strong> sets display headlines; <strong>Inter</strong> sets body and UI. Two families, OFL via Fontsource, no third face.</p>
+            </div>
+            <div class="ds-home__row">
+              <h3 class="ds-home__h3">Two voices</h3>
+              <div>
+                <p class="ds-home__row-copy">Punch is the default voice on Button, Card, Badge, Tabs, Accordion, Menu triggers, and Pagination — 2px ink borders and a hard offset shadow. Wrap any section in <code>data-voice="quiet"</code> to return to hairlines and the soft shadow.</p>
+                <div class="ds-home__voice-grid">
+                  <div class="ds-home__voice">
+                    <p class="ds-home__voice-label">Punch — default</p>
+                    <div class="ds-home__row-inline">
+                      <Button size="sm">Primary</Button>
+                      <Badge variant="accent" icon="check">New</Badge>
+                    </div>
+                    <p class="ds-home__voice-note">2px ink borders + hard offset shadow.</p>
+                  </div>
+                  <div class="ds-home__voice" data-voice="quiet">
+                    <p class="ds-home__voice-label">Quiet — opt in</p>
+                    <div class="ds-home__row-inline">
+                      <Button size="sm">Primary</Button>
+                      <Badge variant="accent" icon="check">New</Badge>
+                    </div>
+                    <p class="ds-home__voice-note">One wrapper drops to hairlines + soft shadow.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-home__start" id="start" aria-labelledby="start-title">
+      <div class="ds-home__inner">
+        <div class="ds-home__start-grid">
+          <div>
+            <p class="ds-home__label ds-home__label--inverse">Start</p>
+            <h2 id="start-title" class="ds-home__h2">Start in 60 seconds.</h2>
+            <p class="ds-home__start-lede">Run the lab locally, or copy the source files into your next project — the token pipeline rebuilds <code>dist/tokens.css</code> from <code>tokens/tokens.json</code>.</p>
+            <pre class="ds-home__code" tabindex="0" role="region" aria-label="Quick start commands"><code>npm install
+npm run tokens:build
+npm run dev        # → /design</code></pre>
+          </div>
+          <div>
+            <p class="ds-home__copyin"><strong>Copy-in set:</strong> <code>tokens/tokens.json</code> · <code>sd.config.js</code> · <code>scripts/assemble-tokens.mjs</code> · <code>dist/tokens.css</code> · <code>src/styles/theme.css</code> · <code>src/components</code> · <code>src/layouts/Base.astro</code></p>
+            <ul class="ds-home__facts-list">
+              <li><strong>27</strong> primitives</li>
+              <li><strong>7</strong> patterns</li>
+              <li><strong>80</strong> contrast checks pass AA</li>
+              <li><strong>2</strong> themes from one token source</li>
+            </ul>
+            <Button href="/design">Open the design lab</Button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-home__index" id="index" aria-labelledby="index-title">
+      <div class="ds-home__inner">
+        <div class="ds-home__split">
+          <p class="ds-home__label">Browse</p>
+          <div class="ds-home__split-content">
+            <h2 id="index-title" class="ds-home__h2">Browse the system</h2>
+            <ul class="ds-home__index-list">
+              <li>
+                <a class="ds-home__index-row" href="/design#lab-color">
+                  <span class="ds-home__index-num" aria-hidden="true">01</span>
+                  <span class="ds-home__index-body">
+                    <strong class="ds-home__index-title">Foundations</strong>
+                    <span class="ds-home__index-desc">Trio palette, Bricolage + Inter, 4px spacing, bounded motion scale, density position.</span>
+                  </span>
+                  <span class="ds-home__index-arrow" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+                </a>
+              </li>
+              <li>
+                <a class="ds-home__index-row" href="/design#lab-index">
+                  <span class="ds-home__index-num" aria-hidden="true">02</span>
+                  <span class="ds-home__index-body">
+                    <strong class="ds-home__index-title">Primitives</strong>
+                    <span class="ds-home__index-desc">Button, Card, Badge, fields, Nav, Table, overlays, Tabs, Accordion, Pagination, Toast, Menu.</span>
+                  </span>
+                  <span class="ds-home__index-arrow" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+                </a>
+              </li>
+              <li>
+                <a class="ds-home__index-row" href="/design#lab-index">
+                  <span class="ds-home__index-num" aria-hidden="true">03</span>
+                  <span class="ds-home__index-body">
+                    <strong class="ds-home__index-title">Patterns</strong>
+                    <span class="ds-home__index-desc">Header, Footer, PageHeader, AuthForm, Empty and Error states, Breadcrumbs.</span>
+                  </span>
+                  <span class="ds-home__index-arrow" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+                </a>
+              </li>
+              <li>
+                <a class="ds-home__index-row" href="/design#lab-focus">
+                  <span class="ds-home__index-num" aria-hidden="true">04</span>
+                  <span class="ds-home__index-body">
+                    <strong class="ds-home__index-title">Accessibility</strong>
+                    <span class="ds-home__index-desc">80 contrast checks pass AA, skip link, focus order, target sizes, reduced motion.</span>
+                  </span>
+                  <span class="ds-home__index-arrow" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-home__why" id="why" aria-labelledby="why-title">
+      <div class="ds-home__inner">
+        <div class="ds-home__split">
+          <p class="ds-home__label">Why</p>
+          <div class="ds-home__split-content">
+            <h2 id="why-title" class="ds-home__h2">An original synthesis, not a theme.</h2>
+            <div class="ds-home__why-copy">
+              <p>Most design systems end up looking like each other — and now most AI-made sites do too. Trio + Punch makes a different set of choices on purpose: cream paper, plum ink, one coral accent that has to earn its keep, and a punch voice — 2px ink borders with a hard offset shadow — that any section can opt out of with a single wrapper.</p>
+              <p>The palette is closed, the type pair is fixed, and every colour pair is checked in light and dark before a component ships. It is small enough to copy into the next project without dragging a framework along, and documented so the next person in the codebase can see why each choice was made.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer note="Design system v1.3 — original synthesis, MIT Phosphor icons.">
+    <a href="/design">Design lab</a>
+    <a href="#top">Back to top</a>
+  </Footer>
+</Base>
+
+<style>
+  .ds-home {
+    display: block;
+    color: var(--ink);
+  }
+  .ds-home__inner {
+    max-width: var(--layout-container-page);
+    margin: 0 auto;
+    padding: var(--layout-section) var(--layout-gutter);
+  }
+  .ds-home__hero .ds-home__inner {
+    padding-top: 3.5rem;
+    padding-bottom: 4.5rem;
+  }
+  .ds-home__hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .ds-home__eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-body);
+    font-size: var(--type-eyebrow-size);
+    font-weight: var(--type-eyebrow-weight);
+    line-height: var(--type-eyebrow-leading);
+    letter-spacing: var(--type-eyebrow-tracking);
+    text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+  .ds-home__title {
+    margin: 0 0 1rem;
+    max-width: 12ch;
+    font-family: var(--font-display);
+    font-size: var(--type-display-size);
+    font-weight: var(--type-display-weight);
+    line-height: var(--type-display-leading);
+    letter-spacing: var(--type-display-tracking);
+    text-wrap: balance;
+  }
+  .ds-home__lede {
+    margin: 0;
+    max-width: var(--measure-lede);
+    font-family: var(--font-body);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-body-leading);
+    letter-spacing: var(--type-body-tracking);
+  }
+  .ds-home__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .ds-home__facts {
+    margin: 1rem 0 0;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ds-home__specimen {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1rem;
+    background-color: var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, var(--border) 0 1px, transparent 1px 2rem),
+      repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 2rem);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-slab);
+  }
+  .ds-home__specimen-type,
+  .ds-home__specimen-controls {
+    padding: 1rem;
+    background-color: var(--paper-raised);
+    border: var(--border-punch) solid var(--ink);
+    border-radius: var(--radius-punch);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .ds-home__specimen-controls {
+    margin-left: 1.5rem;
+  }
+  .ds-home__specimen-aa {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-display-size);
+    font-weight: var(--type-display-weight);
+    line-height: var(--type-display-leading);
+    letter-spacing: var(--type-display-tracking);
+  }
+  .ds-home__specimen-meta {
+    margin: 0.5rem 0 0;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    color: var(--muted);
+  }
+  .ds-home__specimen-meta strong {
+    color: var(--ink);
+  }
+  .ds-home__palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ds-home__palette li,
+  .ds-home__chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .ds-home__swatch {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-sm);
+  }
+  .ds-home__swatch--paper {
+    background-color: var(--paper);
+    border: var(--border-hairline) solid var(--border);
+  }
+  .ds-home__swatch--ink { background-color: var(--ink); }
+  .ds-home__swatch--coral { background-color: var(--accent); }
+  .ds-home__swatch--periwinkle { background-color: var(--support-1); }
+  .ds-home__swatch--mint { background-color: var(--support-2); }
+  .ds-home__swatch-label {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ds-home__specimen-controls-label {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--type-eyebrow-size);
+    font-weight: var(--type-eyebrow-weight);
+    line-height: var(--type-eyebrow-leading);
+    letter-spacing: var(--type-eyebrow-tracking);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ds-home__specimen-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ds-home__split {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  .ds-home__label {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--type-eyebrow-size);
+    font-weight: var(--type-eyebrow-weight);
+    line-height: var(--type-eyebrow-leading);
+    letter-spacing: var(--type-eyebrow-tracking);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ds-home__split .ds-home__label {
+    position: sticky;
+    top: 5rem;
+    padding-top: 0.375rem;
+  }
+  .ds-home__split-content {
+    min-width: 0;
+    border-left: var(--border-hairline) solid var(--border);
+    padding-left: clamp(1rem, 2.5vw, 2rem);
+  }
+  .ds-home__h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--type-h2-size);
+    font-weight: var(--type-h2-weight);
+    line-height: var(--type-h2-leading);
+    letter-spacing: var(--type-h2-tracking);
+    text-wrap: balance;
+  }
+  .ds-home__h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-h3-size);
+    font-weight: var(--type-h3-weight);
+    line-height: var(--type-h3-leading);
+    letter-spacing: var(--type-h3-tracking);
+  }
+  .ds-home__row {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: 1rem 0;
+    border-top: var(--border-hairline) solid var(--border);
+  }
+  .ds-home__row-copy {
+    margin: 0;
+    max-width: var(--measure-prose);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+  }
+  .ds-home__row-copy + .ds-home__row-copy {
+    margin-top: 0.75rem;
+  }
+  .ds-home code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+  }
+  .ds-home__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ds-home__chips code {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    color: var(--muted);
+  }
+  .ds-home__voice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .ds-home__voice {
+    padding: 1rem;
+    background-color: var(--paper);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .ds-home__voice-label {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--type-eyebrow-size);
+    font-weight: var(--type-eyebrow-weight);
+    line-height: var(--type-eyebrow-leading);
+    letter-spacing: var(--type-eyebrow-tracking);
+    text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+  .ds-home__row-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ds-home__voice-note {
+    margin: 0.75rem 0 0;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    color: var(--muted);
+  }
+  .ds-home__start {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+  .ds-home__start .ds-home__h2 {
+    color: inherit;
+  }
+  .ds-home__label--inverse {
+    color: inherit;
+    margin: 0 0 0.75rem;
+  }
+  .ds-home__start-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .ds-home__start-lede {
+    margin: 0;
+    max-width: var(--measure-lede);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+  }
+  .ds-home__code {
+    margin: 1.25rem 0 0;
+    padding: 1rem;
+    overflow-x: auto;
+    background-color: var(--paper);
+    color: var(--ink);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+  }
+  .ds-home__code:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
+  }
+  .ds-home__copyin {
+    margin: 0 0 1.25rem;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+    overflow-wrap: anywhere;
+  }
+  .ds-home__facts-list {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    border-top: var(--border-hairline) solid var(--border);
+  }
+  .ds-home__facts-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.625rem 0;
+    border-bottom: var(--border-hairline) solid var(--border);
+  }
+  .ds-home__start :global(.ds-btn:focus-visible) {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
+  }
+  .ds-home__index-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ds-home__index-row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.75rem;
+    border-top: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      background-color var(--motion-duration-fast) var(--motion-ease-out),
+      color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-home__index-list li:last-child .ds-home__index-row {
+    border-bottom: var(--border-hairline) solid var(--border);
+  }
+  .ds-home__index-row:hover,
+  .ds-home__index-row:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .ds-home__index-row:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-home__index-num {
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .ds-home__index-body {
+    min-width: 0;
+  }
+  .ds-home__index-title {
+    display: block;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+    font-weight: 700;
+  }
+  .ds-home__index-desc {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    color: var(--muted);
+  }
+  .ds-home__index-row:hover .ds-home__index-desc,
+  .ds-home__index-row:focus-visible .ds-home__index-desc,
+  .ds-home__index-row:hover .ds-home__index-num,
+  .ds-home__index-row:focus-visible .ds-home__index-num {
+    color: inherit;
+  }
+  .ds-home__index-arrow {
+    display: inline-flex;
+    color: var(--accent-strong);
+    transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-home__index-row:hover .ds-home__index-arrow {
+    transform: translateX(2px);
+  }
+  .ds-home__why .ds-home__inner {
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+  .ds-home__why-copy p {
+    margin: 0 0 1rem;
+    max-width: var(--measure-prose);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+  }
+  .ds-home__why-copy p:last-child {
+    margin-bottom: 0;
+  }
+  /* 56rem = --layout-breakpoint-md (CSS custom properties cannot be used in media queries). */
+  @media (max-width: 56rem) {
+    .ds-home__hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ds-home__hero .ds-home__inner {
+      padding-top: 2.5rem;
+      padding-bottom: 3rem;
+    }
+    .ds-home__specimen-controls {
+      margin-left: 0;
+    }
+    .ds-home__split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ds-home__split .ds-home__label {
+      position: static;
+    }
+    .ds-home__split-content {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .ds-home__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .ds-home__start-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ds-home__voice-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-home__index-row,
+    .ds-home__index-arrow {
+      transition: none;
+    }
+    .ds-home__index-row:hover .ds-home__index-arrow {
+      transform: none;
+    }
+  }
+</style>

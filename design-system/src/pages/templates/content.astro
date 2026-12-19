@@ -1,0 +1,206 @@
+---
+// Content / docs page template. Copy this file to your target route
+// and replace the fictional Fieldnote sample copy, examples, links,
+// and metadata before publishing; remove the visible sample notice
+// (data-template-note) once real content is in place. Uses only the
+// system shell, components, .ds-prose, and semantic tokens; no
+// custom JS and no external assets.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/patterns/Header.astro';
+import FooterColumns from '../../sections/FooterColumns.astro';
+import Breadcrumbs from '../../components/patterns/Breadcrumbs.astro';
+import PageHeader from '../../components/patterns/PageHeader.astro';
+import Table from '../../components/ui/Table.astro';
+import Button from '../../components/ui/Button.astro';
+
+const toc = [
+  { id: 'before-you-start', label: 'Before you start' },
+  { id: 'write-in-plain-structure', label: 'Write in plain structure' },
+  { id: 'add-code-media-and-tables', label: 'Add code, media, and tables' },
+  { id: 'check-and-publish', label: 'Check and publish' },
+];
+
+const navItems = toc.map((item) => ({ href: `#${item.id}`, label: item.label }));
+
+const steps = [
+  { stage: 'Draft', what: 'Write and structure', who: 'Author' },
+  { stage: 'Review', what: 'Read and test links', who: 'Editor' },
+  { stage: 'Publish', what: 'Build and share', who: 'Author' },
+];
+
+const columns = [
+  { key: 'stage', label: 'Stage' },
+  { key: 'what', label: 'What happens' },
+  { key: 'who', label: 'Who' },
+];
+---
+<Base title="Publishing your first guide — Fieldnote sample content template">
+  <Header brandLabel="Fieldnote" brandHref="#top" items={navItems}>
+    <Button slot="actions" size="sm" href="#check-and-publish">Publish checklist</Button>
+  </Header>
+  <main id="main-content" tabindex="-1" data-template="content">
+    <div id="top" aria-hidden="true"></div>
+    <section class="ds-section ds-section--compact ds-template-banner" aria-label="Template sample notice" data-template-note>
+      <div class="ds-container">
+        <p class="ds-template-note ds-type-body-sm">Sample content template for a fictional product (Fieldnote). Replace copy, examples, links, and metadata before publishing; remove this notice once real content is in place.</p>
+      </div>
+    </section>
+
+    <div class="ds-container">
+      <div class="ds-template-head">
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Guides', href: '#top' }]} current="Publishing your first guide" />
+        <PageHeader eyebrow="Guides" title="Publishing your first guide" lede="Everything a new author needs to turn a draft into a guide readers can follow without asking for help." />
+        <p class="ds-type-caption ds-template-meta">Updated December 2026 · 6 minute read</p>
+      </div>
+    </div>
+
+    <section class="ds-section ds-template-reading" aria-label="Guide">
+      <div class="ds-container">
+        <div class="ds-template-layout">
+          <nav class="ds-template-rail" aria-label="On this page">
+            <p class="ds-type-eyebrow ds-template-rail__title">On this page</p>
+            <ul class="ds-template-toc">
+              {toc.map((item) => (
+                <li><a class="ds-type-body-sm" href={`#${item.id}`}>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <article class="ds-prose ds-template-article">
+            <h2 id="before-you-start">Before you start</h2>
+            <p>Fieldnote turns a folder of Markdown files into a guide readers can browse, search, and share. Before you write the first section, decide who the guide is for and what they should be able to do when they finish.</p>
+            <p>Put the draft in the <code>draft</code> folder and keep each section short. A guide with four clear sections is easier to finish than one long page with no outline.</p>
+            <ul>
+              <li>Name one reader and one job to be done.</li>
+              <li>Write an outline with two to four section headings.</li>
+              <li>Gather links, screenshots, and examples before you begin.</li>
+            </ul>
+            <blockquote>
+              <p>A guide is finished when a new reader can follow it without asking you a question.</p>
+            </blockquote>
+            <p>That note is the standard every Fieldnote guide is edited against. If a paragraph needs a second explanation, move the explanation into the guide or cut the paragraph.</p>
+
+            <h2 id="write-in-plain-structure">Write in plain structure</h2>
+            <p>Lead each section with the outcome the reader gets, then the steps in order. Use active verbs for headings and keep labels short enough to scan.</p>
+            <h3 id="write-headings-a-reader-can-scan">Use headings a reader can scan</h3>
+            <p>Each section needs a level-two heading and sub-steps belong under a level-three heading. Do not skip levels just to make a heading smaller; the type scale already separates the hierarchy.</p>
+            <ol>
+              <li>Open the guide file in the editor.</li>
+              <li>Write the outcome in the first sentence.</li>
+              <li>Add steps as a numbered list.</li>
+            </ol>
+            <h3 id="keep-paragraphs-short">Keep paragraphs short</h3>
+            <p>One idea per paragraph, two to four sentences each, and a plain word where a shorter one exists. Link to another section with descriptive text rather than “click here”.</p>
+
+            <h2 id="add-code-media-and-tables">Add code, media, and tables</h2>
+            <p>Commands and examples belong in a code block. The block scrolls on its own when a line is long, so the article measure stays readable.</p>
+            <pre tabindex="0" role="region" aria-label="Publish command example"><code>npm run publish -- --draft field-guide</code></pre>
+            <figure>
+              <div class="ds-template-figure" role="img" aria-label="Three stages of a guide: Draft, then Review, then Publish.">
+                <span class="ds-type-body-sm ds-template-figure__step"><strong>Draft</strong><span>Write and structure</span></span>
+                <span class="ds-template-figure__arrow" aria-hidden="true">→</span>
+                <span class="ds-type-body-sm ds-template-figure__step"><strong>Review</strong><span>Read and test links</span></span>
+                <span class="ds-template-figure__arrow" aria-hidden="true">→</span>
+                <span class="ds-type-body-sm ds-template-figure__step"><strong>Publish</strong><span>Build and share</span></span>
+              </div>
+              <figcaption>The three stages every guide moves through.</figcaption>
+            </figure>
+            <p>Use a table when readers need to compare two or three facts side by side. Keep the first column as the label and avoid more than four columns on narrow screens.</p>
+            <Table caption="Publishing steps" columns={columns} rows={steps} />
+
+            <h2 id="check-and-publish">Check and publish</h2>
+            <p>Before you publish, read the guide once with the screen at phone width and once with only the keyboard. Fix broken links, unlabeled images, and headings that skip a level.</p>
+            <ul>
+              <li>Every image has descriptive alt text or a caption.</li>
+              <li>Every link says where it goes.</li>
+              <li>Every section has a heading with an id so the table of contents can reach it.</li>
+            </ul>
+            <hr />
+            <p>Ready to share? Run the publish command again after the final edit and send the preview link to an editor. <a href="#before-you-start">Review the setup steps</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <FooterColumns
+    brandLabel="Fieldnote"
+    blurb="Sample content template — replace this copy with your own guide or product."
+    columns={[{ title: 'Guide', links: [{ href: '#before-you-start', label: 'Before you start' }, { href: '#check-and-publish', label: 'Check and publish' }, { href: '#top', label: 'Back to top' }] }]}
+    note="Sample content for fictional product Fieldnote — replace copy, examples, links, and metadata before publishing."
+    bottomLinks={[{ href: '#top', label: 'Back to top' }]}
+  />
+</Base>
+
+<style>
+  .ds-template-note {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: var(--border-hairline) dashed var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--paper-raised);
+    color: var(--muted);
+    max-width: var(--measure-prose);
+  }
+  .ds-template-head { padding-top: 0.25rem; }
+  .ds-template-meta { margin: 0 0 0.5rem; color: var(--muted); }
+  .ds-template-reading { padding-top: 1rem; }
+  .ds-template-layout {
+    display: grid;
+    gap: var(--layout-gutter);
+    align-items: start;
+  }
+  .ds-template-rail { display: grid; gap: 0.5rem; }
+  .ds-template-rail__title { margin: 0; color: var(--muted); }
+  .ds-template-toc {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ds-template-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .ds-template-toc a:hover { color: var(--accent-strong); text-decoration: underline; }
+  .ds-template-toc a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-template-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background-color: var(--paper-raised);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .ds-template-figure__step {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--paper);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .ds-template-figure__step strong { display: block; }
+  .ds-template-figure__arrow { color: var(--muted); }
+  @media (min-width: 56rem) {
+    .ds-template-layout {
+      grid-template-columns: minmax(0, 44rem) 14rem;
+      justify-content: space-between;
+    }
+    .ds-template-rail {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 6rem;
+    }
+    .ds-template-article {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+</style>

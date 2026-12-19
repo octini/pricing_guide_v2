@@ -1,0 +1,197 @@
+---
+// Section recipes showcase. Every recipe on one page for review —
+// real pages should pick only the sections that earn their place.
+// Sample content is for a fictional shop (Tidewater Books); replace
+// facts, quotes, numbers, prices, and plans with real content before
+// publishing.
+import Base from '../layouts/Base.astro';
+import Header from '../components/patterns/Header.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Badge from '../components/ui/Badge.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import HeroSplit from '../sections/HeroSplit.astro';
+import HeroStatement from '../sections/HeroStatement.astro';
+import FeatureRows from '../sections/FeatureRows.astro';
+import QuoteSection from '../sections/QuoteSection.astro';
+import StatsStrip from '../sections/StatsStrip.astro';
+import PricingPlans from '../sections/PricingPlans.astro';
+import FaqSection from '../sections/FaqSection.astro';
+import FormCta from '../sections/FormCta.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import FooterColumns from '../sections/FooterColumns.astro';
+
+const faqItems = [
+  { id: 'pickup', title: 'When do special orders arrive?' },
+  { id: 'returns', title: 'Can I return a book?' },
+  { id: 'orders', title: 'How do I pay for an online order?' },
+  { id: 'club', title: 'How does the book club work?' },
+  { id: 'gift', title: 'Can I send a gift subscription?' },
+];
+---
+<Base title="Section recipes — Trio + Punch">
+  <Header
+    brandLabel="Trio + Punch"
+    brandHref="/"
+    items={[
+      { href: '/', label: 'Home' },
+      { href: '/design', label: 'Lab' },
+      { href: '/sections', label: 'Section recipes', current: true },
+    ]}
+  >
+    <Button slot="actions" size="sm" href="/design">Open lab</Button>
+  </Header>
+  <main id="main-content" tabindex="-1">
+    <HeroSplit
+      id="top"
+      eyebrow="Section recipes · Tidewater Books sample"
+      title="Order books online and pick them up on Barrington Street."
+      lede="A small shop with a deep shelf, a weekly book club, and special orders that usually arrive in two days."
+      primaryLabel="Browse new arrivals"
+      primaryHref="#features"
+      secondaryLabel="Join the book club"
+      secondaryHref="#faq"
+      facts={['Mon–Sat 10–6', 'Special orders in about 2 days', 'Book club Thursdays at 7 pm']}
+      headingLevel={1}
+    >
+      <div slot="visual" data-slot="hero-visual">
+        <div data-voice="quiet">
+          <Card eyebrow="Staff pick" title="The Quiet Shore" headingLevel={2}>
+            <div class="ds-stack ds-sections-visual">
+              <p class="ds-type-body-sm">A slow mystery set on a Nova Scotia wharf, chosen by the Thursday fiction club.</p>
+              <div class="ds-sections-badges">
+                <Badge variant="neutral">Fiction</Badge>
+                <Badge variant="outline">In stock</Badge>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </HeroSplit>
+
+    <section class="ds-section ds-section--compact ds-sections-banner" aria-label="Sample content notice" data-sections-note>
+      <div class="ds-container">
+        <p class="ds-sections-note ds-type-body-sm">Sample content for a fictional shop (Tidewater Books). Replace every section’s facts, quotes, numbers, prices, and plans with real content before publishing. This showcase puts every recipe on one page for review; real pages should pick only the sections that earn their place.</p>
+      </div>
+    </section>
+
+    <HeroStatement
+      id="hero-statement"
+      eyebrow="Hero variant · statement"
+      title="A typographic hero for pages without a visual."
+      lede="Use HeroStatement when there is nothing real to show yet — no placeholder screenshot, no gradient glow."
+      primaryLabel="Browse new arrivals"
+      primaryHref="#features"
+      secondaryLabel="See gift plans"
+      secondaryHref="#plans"
+      facts={['Left-aligned', 'No visual slot', 'Same actions + facts row']}
+      headingLevel={2}
+    />
+
+    <FeatureRows
+      id="features"
+      label="What the shop does"
+      title="Four things we do well."
+      lede="Sample copy for a small bookshop: new titles, staff picks, special orders, and a weekly club — each a separate row, not a row of identical cards."
+      items={[
+        { label: 'New arrivals', title: 'Fresh titles on the front table.', body: 'New fiction and nonfiction arrive every Tuesday. Browse the list online and reserve a copy for pickup.', detail: 'Sample detail: new arrivals update weekly.' },
+        { label: 'Staff picks', title: 'Handwritten shelf notes.', body: 'Each pick comes with a short note from the bookseller who read it, so you know why it is on the shelf.', detail: 'Sample detail: one pick from each bookseller each month.' },
+        { label: 'Special orders', title: 'Most titles arrive in about two days.', body: 'Tell us the title and author; we will confirm availability and hold the book for seven days after it arrives.', detail: 'Sample detail: special orders are 10% off on Tuesdays.' },
+        { label: 'Book club', title: 'Thursdays at 7 pm, twelve seats.', body: 'A monthly fiction book club with a short reading guide and a seat held for every member.', detail: 'Sample detail: sign up online or at the counter.' },
+      ]}
+    />
+
+    <QuoteSection
+      id="quote"
+      label="From the shop"
+      quote="I stopped keeping a running list of what to read next. The staff picks shelf does that for me — and every note points to why the book is worth the night."
+      name="Marion L."
+      role="Thursday fiction club member"
+    />
+
+    <StatsStrip
+      id="stats"
+      label="The shop in three numbers (sample facts)"
+      items={[
+        { value: '10–6', label: 'Open Monday to Saturday', note: 'Closed Sundays' },
+        { value: '2 days', label: 'Typical special order', note: 'Most titles arrive in two days' },
+        { value: '12', label: 'Seats at the book club', note: 'Thursdays at 7 pm' },
+      ]}
+    />
+
+    <PricingPlans
+      id="plans"
+      label="Sample plans"
+      title="Gift subscriptions, three ways."
+      lede="Sample prices for a fictional shop — replace with real plans, prices, and terms before publishing."
+      plans={[
+        { name: 'Monthly', price: '$18', period: 'per month', description: 'One new paperback each month.', features: ['One new paperback each month', 'Staff pick with a shelf note', 'Free pickup on Barrington Street'], ctaLabel: 'Choose monthly', ctaHref: '#formcta' },
+        { name: 'Three months', price: '$48', period: 'one time', description: 'Three monthly picks, prepaid and gift-wrapped.', features: ['Three monthly picks', 'Staff pick with a shelf note', 'Free pickup on Barrington Street', 'Gift wrap included'], ctaLabel: 'Choose three months', ctaHref: '#formcta', recommended: true },
+        { name: 'Six months', price: '$90', period: 'one time', description: 'Half a year of picks for the steady reader.', features: ['Six monthly picks', 'Staff pick with a shelf note', 'Free pickup on Barrington Street', 'Gift wrap included'], ctaLabel: 'Choose six months', ctaHref: '#formcta' },
+      ]}
+      note="Sample prices for a fictional shop. Replace before publishing."
+    />
+
+    <FaqSection id="faq" label="Questions" title="Good to know." lede="Five sample questions people ask before they order.">
+      <Accordion items={faqItems} headingLevel={3}>
+        <div slot="pickup"><p>Most special orders arrive in about two days. We will email you when the book reaches the counter and hold it for seven days. (Sample answer — replace with your real policy.)</p></div>
+        <div slot="returns"><p>Unread books in resalable condition can be returned within 30 days with a receipt. Special orders can be exchanged for store credit. (Sample answer.)</p></div>
+        <div slot="orders"><p>Reserve online and pay at pickup, or pay in advance by phone. We do not store payment details on the site. (Sample answer.)</p></div>
+        <div slot="club"><p>The Thursday fiction club meets at 7 pm and has twelve seats. Sign up online or at the counter; there is no fee beyond the price of the book. (Sample answer.)</p></div>
+        <div slot="gift"><p>Gift subscriptions can be picked up in the shop or shipped within Canada. The recipient can swap a pick for another title in the first month. (Sample answer.)</p></div>
+      </Accordion>
+    </FaqSection>
+
+    <FormCta
+      id="formcta"
+      label="Contact"
+      title="Ask us to order a book."
+      lede="Tell us the title and author and we will confirm availability before you pay."
+      submitLabel="Send request"
+      action="#"
+      note="Sample form — this demo has no endpoint. Point action at your endpoint to receive requests."
+    />
+
+    <CtaBand
+      id="cta"
+      label="Visit the shop"
+      title="Come in and browse the new arrivals."
+      body="We are on Barrington Street, Monday to Saturday, 10 to 6. Sample copy for the fictional shop — replace with your real address and hours."
+      primaryLabel="Back to the top"
+      primaryHref="#top"
+      secondaryLabel="Read the FAQ"
+      secondaryHref="#faq"
+    />
+  </main>
+  <FooterColumns
+    brandLabel="Tidewater Books"
+    blurb="A sample shop for the section recipes. Replace this copy with real content."
+    columns={[
+      { title: 'Shop', links: [{ href: '#features', label: 'New arrivals' }, { href: '#plans', label: 'Gift subscriptions' }, { href: '#faq', label: 'Book club' }] },
+      { title: 'Visit', links: [{ href: '#formcta', label: 'Contact' }, { href: '#quote', label: 'Staff picks' }, { href: '/design', label: 'Design lab' }] },
+    ]}
+    note="Sample content for the fictional Tidewater Books — replace facts, quotes, numbers, prices, and plans before publishing."
+    bottomLinks={[
+      { href: '#top', label: 'Back to top' },
+      { href: '/', label: 'Home' },
+      { href: '/design', label: 'Design lab' },
+    ]}
+  />
+</Base>
+
+<style>
+  .ds-sections-note {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: var(--border-hairline) dashed var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--paper-raised);
+    color: var(--muted);
+    max-width: var(--measure-prose);
+  }
+  .ds-sections-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

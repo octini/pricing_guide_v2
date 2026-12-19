@@ -1,0 +1,761 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "name": "Accordion",
+      "category": "ui",
+      "summary": "Independent disclosure panels for secondary detail a reader chooses to open, such as shipping, returns, or billing questions.",
+      "variants": ["headingLevel 2/3/4 (default 3)", "punch default", "quiet via data-voice wrapper"],
+      "states": ["collapsed", "open", "focus-visible"],
+      "events": [],
+      "tokens": ["paper-raised", "paper", "ink", "border", "accent-strong", "radius-punch"],
+      "accessibility": ["Heading plus real button trigger with aria-expanded and aria-controls", "Panel is a labelled region (role=region, aria-labelledby) and hidden while collapsed", "Panels are independent: multiple may be open, all start collapsed, none are disabled", "No arrow-key overrides; native Tab/Enter/Space only", "Height reveal is instant under prefers-reduced-motion"],
+      "useFor": ["Frequently asked questions readers may skip", "Secondary details that would clutter a page at a glance"],
+      "avoid": [
+        { "instead": "PageHeader", "reason": "Use plain editorial sections, not disclosure, for primary content every reader needs." },
+        { "instead": "Tabs", "reason": "Use Tabs when only one of several peer views should show at a time." }
+      ],
+      "slots": ["named slot per item.id (static)"],
+      "example": "```astro\nimport Accordion from '../components/ui/Accordion.astro';\n<Accordion items={[{ id: 'shipping', title: 'Shipping and delivery' }, { id: 'returns', title: 'Returns' }]}>\n  <div slot=\"shipping\"><p>Orders ship within two business days, with tracking sent by email as soon as the parcel leaves.</p></div>\n  <div slot=\"returns\"><p>Returns are free within 30 days. Start one from your orders page.</p></div>\n</Accordion>\n```"
+    },
+    {
+      "name": "Alert",
+      "category": "ui",
+      "summary": "A persistent inline alert or banner with four semantic status tones, an icon chip, optional action, and optional dismiss — distinct from transient Toast and full-page ErrorState.",
+      "variants": ["info (default)", "success", "warning", "error", "punch default / quiet via data-voice wrapper", "optional dismissible + actions slot", "role status or alert opt-in (omitted for static persistent alerts)"],
+      "states": ["resting", "with action", "dismissible", "dismissed (hidden)", "punch", "quiet"],
+      "events": ["ds:alert-dismiss (bubbling CustomEvent dispatched when the dismiss button hides the alert)"],
+      "tokens": ["paper-raised", "ink", "muted", "border", "status-info-soft", "status-success-soft", "status-warning-soft", "status-warning-strong", "status-error-soft", "status-error-strong", "accent-ink", "accent-strong", "radius-punch", "radius-card", "radius-pill", "border-punch"],
+      "accessibility": ["Root is a labelled section (aria-labelledby title id); headingLevel 2/3/4 default 3; keep heading order", "Tone never relies on color alone: status icon chip and visible title/body words carry meaning", "Static persistent alerts omit role; dynamic info/success may pass role=status (polite); dynamic error/urgent warning may pass role=alert (assertive); never role=alert default", "Dismiss is a 44px icon button with aria-label Dismiss alert, no auto-dismiss timer; script hides alert, dispatches ds:alert-dismiss, moves focus to next focusable or main fallback", "Punch paper frame default; data-voice=quiet gives hairline border/card radius/no shadow; no transitions/animations"],
+      "useFor": ["Persistent in-page service status, maintenance notice, or announcement", "Important non-blocking message with an optional next action", "Inline error/success feedback outside field validation summaries"],
+      "avoid": [
+        { "instead": "Toast", "reason": "Use Toast for transient confirmations that should not persist in layout." },
+        { "instead": "ErrorState", "reason": "Use ErrorState for a failed region or page-level failure with recovery." },
+        { "instead": "Form error summary", "reason": "Use form error summary and inline field errors for field validation errors." }
+      ],
+      "slots": ["actions"],
+      "example": "```astro\nimport Alert from '../components/ui/Alert.astro';\nimport Button from '../components/ui/Button.astro';\n<Alert tone=\"warning\" title=\"Planned maintenance on Saturday\" body=\"Requests will be unavailable from 8 pm to 11 pm.\" dismissible>\n  <Button slot=\"actions\" size=\"sm\" href=\"#status\">View status page</Button>\n</Alert>\n```"
+    },
+    {
+      "name": "Avatar",
+      "category": "ui",
+      "summary": "A quiet hairline identity mark for a person or entity: a photo cropped to cover with accent-soft initials as the fallback, at four fixed sizes, never interactive.",
+      "variants": ["sizes sm/md/lg/xl (24/32/40/48px, default md)", "shape circle (default) / square", "photo with initials fallback", "decorative opt-in"],
+      "states": ["resting", "photo loaded", "photo fallback (is-fallback)"],
+      "events": [],
+      "tokens": ["border", "paper-raised", "accent-soft", "accent-strong", "radius-pill", "radius-card", "type-caption-size", "type-caption-leading", "type-caption-tracking", "type-body-sm-size", "type-body-sm-leading", "type-body-sm-tracking"],
+      "accessibility": ["Initials are aria-hidden=true; with no photo and not decorative the root is role=img with aria-label from name", "With a photo and not decorative the root carries no role or aria-label: the img alt (alt prop, default name) carries the name", "Decorative takes aria-hidden=true on the root and empty alt on the photo, for when adjacent text already names the person: never read the name twice", "Non-interactive span at a fixed box (sm 24px, md 32px, lg 40px, xl 48px) so a photo, initials, or a failed photo (is-fallback) never shifts layout; photo fills with object-fit cover", "Initials read accent-strong on accent-soft (8.50 light / 7.33 dark, existing AA pair); no presence/status dot, badge, or tooltip in v1; no transitions"],
+      "useFor": ["Author and commenter identity beside a name, role, or words", "Entity identity (project, team, organisation) with the square shape", "A person or entity with no photo yet, shown as initials"],
+      "avoid": [
+        { "instead": "Button", "reason": "Avatar is non-interactive identity; use Button for any action and never make an avatar a button." },
+        { "instead": "Icon", "reason": "Use Avatar for a named person or entity; a bare Icon carries no identity and no initials fallback." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Avatar from '../components/ui/Avatar.astro';\n<Avatar name=\"Ada Lovelace\" src=\"/people/ada.jpg\" />\n<Avatar name=\"Ada Lovelace\" />\n<Avatar name=\"Ada Lovelace\" decorative />\n<Avatar name=\"Alder & Ash\" shape=\"square\" size=\"lg\" />\n<Avatar name=\"Fieldnote\" size=\"sm\" />\n```"
+    },
+    {
+      "name": "Badge",
+      "category": "ui",
+      "summary": "A small pill that marks a tag, count, or short status next to a label, never as a control.",
+      "variants": ["accent", "neutral (default)", "outline"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["accent-soft", "accent-strong", "ink", "muted", "radius-pill"],
+      "accessibility": ["Non-interactive span; do not put a button or link inside it", "Text remains readable without colour: the label or count carries the meaning", "Punch by default; wrap in data-voice=\"quiet\" for hairlines and no shadow"],
+      "useFor": ["Tags and categories", "Counts beside a label", "Short status emphasis paired with text"],
+      "avoid": [
+        { "instead": "Button", "reason": "A Badge cannot be activated; use Button for any action." },
+        { "instead": "Toast", "reason": "Use Toast for transient confirmations, Badge for persistent labels in place." }
+      ],
+      "slots": ["default"],
+      "example": "```astro\nimport Badge from '../components/ui/Badge.astro';\n<Badge variant=\"accent\" icon=\"check\">In stock</Badge>\n```"
+    },
+    {
+      "name": "Button",
+      "category": "ui",
+      "summary": "The one primary action control: a real button, or a real link when href is set, with danger reserved for destructive work.",
+      "variants": ["primary", "secondary", "outline", "danger (destructive default, outline)", "danger-solid (final confirmation only)", "sizes sm/md/lg", "loading (spinner, aria-busy, disabled)"],
+      "states": ["hover", "active", "focus-visible", "disabled", "loading"],
+      "events": [],
+      "tokens": ["accent", "accent-strong", "accent-ink", "ink", "paper", "paper-raised", "muted", "status-error-strong", "status-error-soft", "status-error", "radius-pill"],
+      "accessibility": ["Real <button> or <a>; link buttons stay keyboard-activatable and disabled links use aria-disabled", "Visible 2px accent-strong focus-visible ring; target sizes meet the AA floor", "Icon-only use needs ariaLabel; never rely on the icon alone", "Punch by default; data-voice=\"quiet\" restores hairlines, and danger variants keep status-error colours in both voices", "loading keeps the visible label, renders a currentColor spinner, sets aria-busy=true and disables activation; spinner stops under reduced motion"],
+      "useFor": ["The main action in a region (one primary per action area)", "Secondary and outline alternatives beside it", "Destructive actions: danger first, danger-solid only to confirm"],
+      "avoid": [
+        { "instead": "Nav", "reason": "Use real links in Nav for site navigation, not buttons styled as a menu." },
+        { "instead": "Menu", "reason": "Use Menu for a list of actions behind one trigger, not a row of primary buttons." }
+      ],
+      "slots": ["default"],
+      "example": "```astro\nimport Button from '../components/ui/Button.astro';\n<Button href=\"/guide\">Read the guide</Button>\n<Button variant=\"danger\">Delete project</Button>\n<Button loading>Save changes</Button>\n```"
+    },
+    {
+      "name": "Card",
+      "category": "ui",
+      "summary": "A raised surface that groups one related piece of content with an optional eyebrow and title.",
+      "variants": ["as article/div/section (default article)", "headingLevel 2/3/4 (default 3)", "lift opt-in", "punch default / quiet via data-voice wrapper"],
+      "states": ["resting", "lift hover (only with lift)"],
+      "events": [],
+      "tokens": ["paper-raised", "ink", "muted", "radius-punch", "radius-card"],
+      "accessibility": ["Title renders at headingLevel; keep heading order with no skipped levels (one h1 per page)", "Cards are grouping only; interactive elements inside keep their own labels and focus rings", "Do not nest cards; punch by default, quiet wrapper for calm regions"],
+      "useFor": ["Grouping related content such as a form or a record summary", "One focal panel inside a section"],
+      "avoid": [
+        { "instead": "Table", "reason": "Use Table for tabular data instead of laying rows out as cards." },
+        { "instead": "EmptyState", "reason": "Use EmptyState for an empty region instead of an empty Card." }
+      ],
+      "slots": ["default"],
+      "example": "```astro\nimport Card from '../components/ui/Card.astro';\n<Card eyebrow=\"Orders\" title=\"Order 1042\">\n  <p>Two items, shipping Tuesday. Tracking arrives by email.</p>\n</Card>\n```"
+    },
+    {
+      "name": "Checkbox",
+      "category": "ui",
+      "summary": "A native checkbox with a full-row 44px target for multi-select choices and consent, including a native indeterminate state.",
+      "variants": ["unchecked (default)", "checked", "indeterminate", "disabled", "help or error message"],
+      "states": ["resting", "hover", "checked", "indeterminate", "focus-visible", "disabled", "error"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "border", "accent", "accent-ink", "accent-strong", "status-error-strong", "radius-sm"],
+      "accessibility": ["Native input type=checkbox inside a label with a 44px row and a 20px visual box; no role override", "Indeterminate uses the native input.indeterminate property, set by the component script when the indeterminate prop is passed", "Error sets aria-invalid and aria-describedby to the error id (the error replaces help); help links the same way", "State reads from shape (check mark or dash), not colour alone", "Quiet hairline in both voices; no transitions or animations"],
+      "useFor": ["Multi-select choices and lists", "Consent and confirmation", "A select-all parent in the native indeterminate state"],
+      "avoid": [
+        { "instead": "RadioGroup", "reason": "Use RadioGroup when exactly one choice should be selected." },
+        { "instead": "Switch", "reason": "Use Switch only for an immediate setting; a submitted choice belongs in Checkbox." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Checkbox from '../components/ui/Checkbox.astro';\n<Checkbox id=\"updates\" name=\"updates\" label=\"Email me a copy\" help=\"We reply within two working days.\" />\n<Checkbox id=\"select-all\" name=\"select-all\" label=\"Select all updates\" indeterminate help=\"Shows two of three selected.\" />\n```"
+    },
+    {
+      "name": "Divider",
+      "category": "ui",
+      "summary": "One quiet 1px hairline that structures composition between blocks, horizontal as a native hr or vertical as a separator stretched by its flex or grid parent.",
+      "variants": ["horizontal (default)", "vertical", "decorative opt-in"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["border"],
+      "accessibility": ["Horizontal renders the native <hr> separator; vertical renders role=separator with aria-orientation=vertical and stretches to its parent height", "Decorative takes aria-hidden=true and leaves the accessibility tree, for when headings and layout already group the content", "Hairline in var(--border) in both voices with no label, thickness, or margin baked in: layout supplies equal spacing, and grouping never relies on the line alone", "A divider structures composition between blocks; a border builds objects such as cards and inputs"],
+      "useFor": ["Separating finished blocks or sections with equal layout spacing", "Vertical separation between metadata items in a flex or grid row"],
+      "avoid": [
+        { "instead": "Card border", "reason": "A border builds an object such as a card or input; use Divider only to structure composition between blocks." },
+        { "instead": "Repeated list item borders", "reason": "Do not place a divider between every list item, at the start or end of a block, or two rules in a row; proximity and headings carry list grouping." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Divider from '../components/ui/Divider.astro';\n<Divider />\n<Divider orientation=\"vertical\" />\n<Divider decorative />\n```"
+    },
+    {
+      "name": "Figure",
+      "category": "ui",
+      "summary": "A semantic figure with a quiet hairline frame and reserved space: required src, alt, width, and height, optional ratio and fit, and a caption with optional credit below the frame.",
+      "variants": ["ratio 16x9/2x1/3x2/4x3/1x1 (unset: natural proportions from width and height)", "fit cover (default) / contain", "caption and credit below the frame", "loading eager opt-in for above-the-fold heroes (lazy default)"],
+      "states": ["resting", "loading (lazy/async by default)"],
+      "events": [],
+      "tokens": ["border", "paper-raised", "muted", "radius-card", "type-caption-size", "type-caption-leading", "type-caption-tracking"],
+      "accessibility": ["Semantic figure/figcaption; alt is required and deliberate (alt=\"\" only for a decorative picture) and a caption is not a replacement for alt text", "Width and height, plus an optional ratio class, reserve space before the image loads so layout does not jump", "Fit cover (object-fit: cover) crops photos to the frame; fit contain keeps diagrams whole; caption and credit sit below the frame, credit prefixed Photo:", "Loading lazy with decoding async by default; loading=\"eager\" only for an above-the-fold hero; srcset and sizes follow docs/imagery.md", "Quiet hairline frame (1px border, radius-card, no shadow) in both voices; no JavaScript and no transitions"],
+      "useFor": ["Photographs, screenshots, and diagrams that supplement the writing with a caption and credit", "Above-the-fold hero images with loading=eager and a reserved ratio"],
+      "avoid": [
+        { "instead": "Raw img in prose", "reason": "Use Figure (or the .ds-figure/.ds-media classes) so width, height, ratio, frame, and caption stay consistent; prose figures keep their existing styles." },
+        { "instead": "Card", "reason": "A figure frame is a hairline picture frame with no shadow or overlay; use Card to group content, never to frame a picture." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Figure from '../components/ui/Figure.astro';\n<Figure src=\"/images/workshop.jpg\" alt=\"Bicycle wheel mounted in a truing stand\" width={1200} height={800} ratio=\"3x2\" caption=\"A wheel mounted in the truing stand before final adjustment.\" credit=\"Alder & Ash workshop\" />\n<Figure src=\"/images/steps.png\" alt=\"Three steps from draft to publish\" width={1200} height={900} ratio=\"4x3\" fit=\"contain\" />\n```"
+    },
+    {
+      "name": "Icon",
+      "category": "ui",
+      "summary": "A curated bounded set of 60 Phosphor Regular icons in semantic kebab-case names, drawn in currentColor and decorative by default unless a label makes one standalone icon meaningful.",
+      "variants": ["curated 60-name bounded set across six groups (navigation, actions & controls, content & media, connection & account, status & feedback, data & commerce)", "single Phosphor Regular weight, currentColor, size default 20 (ladder 14/16/18/20/24 plus dense 12 in Badge/Table)", "decorative default aria-hidden or labelled standalone role=img via label"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["ink", "muted", "accent-strong", "accent-ink", "status-warning-strong", "status-error-strong"],
+      "accessibility": ["No label: aria-hidden=\"true\" decorative icon; the adjacent visible text carries the meaning", "With label: standalone informative icon renders role=img with aria-label from label; never auto-derive a name from the icon name", "Icon-only controls put the accessible name on the owning control (Button ariaLabel, Menu triggerLabel) plus a Tooltip for sighted hover/focus and at least 44px targets where the icon is the sole target", "Colour is inherited currentColor through semantic tokens, so set ink/muted/accent-strong/status strong tokens on the parent, never a raw colour; non-text contrast 3:1+ (WCAG 1.4.11) is covered by the existing 48/48 AA pairs", "Never colour or icon alone for status/meaning: pair with a visible word; one consistent meaning per icon across pages (WCAG 3.2.4); single Regular weight only, no mixed weights or emoji"],
+      "useFor": ["Leading icons inside Button and Badge beside visible text", "Navigation, actions, content, connection, status, and commerce glyphs paired with visible text", "A standalone informative icon with label rendered as role=img"],
+      "avoid": [
+        { "instead": "Button", "reason": "An icon alone is not a control; wrap it in Button and give an ariaLabel when icon-only, with a Tooltip and a 44px target." },
+        { "instead": "Badge", "reason": "Use Badge plus an Icon for a tag; a bare Icon carries no pill or label." },
+        { "instead": "Visible text label", "reason": "Prefer visible text for primary navigation and primary actions; icon-only is for standardized/universal actions or dense toolbars, and never auto-label a decorative icon." },
+        { "instead": "Mixed icon packs or weights", "reason": "Use only this curated Regular set in currentColor; do not mix packs, weights, emoji, or per-icon colours." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Icon from '../components/ui/Icon.astro';\n<Icon name=\"search\" size={20} />\n<Icon name=\"phone\" label=\"Call us\" />\n```"
+    },
+    {
+      "name": "Input",
+      "category": "ui",
+      "summary": "A labelled single-line text field with help text, native validation hooks, and an error voice linked by aria-describedby.",
+      "variants": ["type text/email/password/search/etc (default text)", "required", "disabled", "error", "help"],
+      "states": ["hover", "focus-visible", "disabled", "error"],
+      "events": [],
+      "tokens": ["ink", "muted", "paper", "border", "accent-strong", "status-error-strong", "radius-card"],
+      "accessibility": ["Visible persistent label tied by for/id; hint text never replaces a label", "Error sets aria-invalid and aria-describedby to the error id; help links the same way", "Required asterisk is decorative (aria-hidden); the required attribute carries the meaning", "Error border and text use status-error-strong in both hover and focus; asterisk and focus ring stay accent-strong"],
+      "useFor": ["Email, name, search, and other one-line values", "The fields inside AuthForm-style recipes"],
+      "avoid": [
+        { "instead": "Textarea", "reason": "Use Textarea for multi-line messages instead of a tall Input." },
+        { "instead": "Select", "reason": "Use Select when the value must come from a fixed set of options." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Input from '../components/ui/Input.astro';\n<Input label=\"Email address\" name=\"email\" type=\"email\" autocomplete=\"email\" required help=\"We only use this to send your receipt.\" />\n```"
+    },
+    {
+      "name": "Menu",
+      "category": "ui",
+      "summary": "A Menu Button action menu for overflow and more-actions lists, never for site navigation; selection is announced with ds:menu-select.",
+      "variants": ["text trigger (default)", "iconOnly (dots-three trigger, needs triggerLabel)", "align start/end", "items with disabled, danger, separatorBefore"],
+      "states": ["open", "closed", "focus-visible", "item hover/focus", "disabled item (focusable, not activatable)", "danger item"],
+      "events": ["ds:menu-select on document, detail { id, label } when an enabled item is activated"],
+      "tokens": ["paper-raised", "ink", "muted", "border", "accent-soft", "accent-strong", "status-error-strong", "status-error-soft", "radius-pill", "radius-card"],
+      "accessibility": ["Trigger carries aria-haspopup=menu, aria-expanded, aria-controls; list is role=menu labelled by the trigger", "APG keys: arrows wrap, Home/End, letter typeahead, Escape closes and returns focus, Tab closes and moves on", "Roving real DOM focus (tabindex=-1 items); disabled items stay focusable via aria-disabled but do not activate", "Flat lists only: no submenus, no horizontal arrow keys; opening one menu closes others", "Trigger is punch by default and hairline under data-voice=\"quiet\"; the overlay panel stays hairline in both voices"],
+      "useFor": ["Table-row overflow actions", "Toolbar more-actions and account action lists"],
+      "avoid": [
+        { "instead": "Nav", "reason": "Site navigation uses real links in Nav or Header, not a Menu." },
+        { "instead": "Button", "reason": "Use separate Buttons when every action should be visible without opening a menu." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Menu from '../components/ui/Menu.astro';\n<Menu triggerLabel=\"Actions for Atlas project\" items={[{ id: 'open', label: 'Open project' }, { id: 'archive', label: 'Archive project' }, { id: 'delete', label: 'Delete project', danger: true, separatorBefore: true }]} />\n```"
+    },
+    {
+      "name": "Modal",
+      "category": "ui",
+      "summary": "A native dialog for one blocking decision, opened with data-modal-open and closed with Escape, backdrop click, or data-modal-close.",
+      "variants": ["no variants; id plus title are required"],
+      "states": ["closed", "open (native showModal)", "focus-visible on close button"],
+      "events": [],
+      "tokens": ["paper", "paper-raised", "ink", "muted", "border", "accent-strong", "radius-slab", "radius-pill"],
+      "accessibility": ["Native <dialog> provides the focus trap and Escape handling; panel is labelled by its title id", "Close button has an accessible name (Close dialog); focus returns per native dialog behaviour", "One blocking decision only; keep the heading level in order (title renders as h2)"],
+      "useFor": ["Confirming one decision before continuing", "Brief focused content that must block the page behind it"],
+      "avoid": [
+        { "instead": "Toast", "reason": "Use Toast for a transient confirmation that does not block; Modal is only for blocking decisions." },
+        { "instead": "Card", "reason": "Use a plain Card or section for long forms and multi-step flows; do not put them in a Modal." }
+      ],
+      "slots": ["default"],
+      "example": "```astro\nimport Modal from '../components/ui/Modal.astro';\nimport Button from '../components/ui/Button.astro';\n<span data-modal-open=\"delete-project\"><Button variant=\"danger\">Delete project</Button></span>\n<Modal id=\"delete-project\" title=\"Delete Atlas project?\">\n  <p>This removes the project and its files. This cannot be undone.</p>\n  <Button variant=\"danger-solid\">Delete project</Button>\n</Modal>\n```"
+    },
+    {
+      "name": "Nav",
+      "category": "ui",
+      "summary": "A semantic primary navigation list of real links, with the current page marked aria-current and underlined in accent-strong.",
+      "variants": ["no variants; items plus optional ariaLabel"],
+      "states": ["hover", "active", "current page", "focus-visible"],
+      "events": [],
+      "tokens": ["muted", "ink", "accent-strong", "paper-raised", "radius-sm"],
+      "accessibility": ["Real anchors in a nav landmark with an accessible label (default Primary)", "Current link carries aria-current=page and is distinguished by text colour plus underline, not colour alone", "Native Tab/Enter keyboard support; no JavaScript needed"],
+      "useFor": ["Primary site navigation inside Header", "Short link lists that should read as navigation"],
+      "avoid": [
+        { "instead": "Menu", "reason": "Menu is for actions behind a trigger; navigation to pages belongs in Nav links." },
+        { "instead": "Breadcrumbs", "reason": "Use Breadcrumbs only for deep hierarchies of three levels or more." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Nav from '../components/ui/Nav.astro';\n<Nav items={[{ href: '/', label: 'Home' }, { href: '/guide', label: 'Guide', current: true }, { href: '/contact', label: 'Contact' }]} />\n```"
+    },
+    {
+      "name": "Pagination",
+      "category": "ui",
+      "summary": "Server-rendered page links below a table or result set, truncated to seven slots with the current page unlinked.",
+      "variants": ["no variants; currentPage, totalPages, and hrefForPage are required", "punch current pill by default / quiet via data-voice wrapper"],
+      "states": ["hover", "focus-visible", "current page", "previous/next hidden at the ends"],
+      "events": [],
+      "tokens": ["paper-raised", "ink", "border", "accent", "accent-ink", "accent-soft", "accent-strong", "radius-pill"],
+      "accessibility": ["Nav landmark (default label Pagination) with real links via hrefForPage; no JavaScript and no arrow-key handlers", "Current page is a non-link span with aria-current=page, bold with a punch (or quiet, tinted) pill, never colour alone", "Previous and Next are real links with rel=prev/next and accessible names; hidden on the first and last page", "Ellipsis is decorative and aria-hidden; totalPages of 1 or less renders nothing"],
+      "useFor": ["Paging through table rows or search results where set size matters"],
+      "avoid": [
+        { "instead": "Breadcrumbs", "reason": "Pagination moves within one list; Breadcrumbs shows where you are in a hierarchy." },
+        { "instead": "Tabs", "reason": "Use Tabs for peer views of the same content, Pagination for ordered pages of one set." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Pagination from '../components/ui/Pagination.astro';\n<Pagination currentPage={5} totalPages={20} hrefForPage={(page) => `/orders?page=${page}`} />\n```"
+    },
+    {
+      "name": "Progress",
+      "category": "ui",
+      "summary": "A labelled linear progress indicator for determinate tasks or indeterminate waits.",
+      "variants": ["determinate (value 0–100)", "indeterminate (value omitted)", "showValue toggle (visible percent on determinate)"],
+      "states": ["determinate", "indeterminate", "reduced-motion (static fill, no slide/transition)"],
+      "events": [],
+      "tokens": ["paper-raised", "paper", "border", "accent", "ink", "muted", "radius-pill", "motion-duration-slow", "motion-ease-out"],
+      "accessibility": ["Track uses role=progressbar with aria-labelledby the visible label", "aria-valuemin/max/now only when determinate; indeterminate omits value attributes", "No live region on Progress to avoid announcement spam", "Visible percent is aria-hidden; label and text carry meaning beyond colour", "prefers-reduced-motion stops the slide and width transition with a static fill"],
+      "useFor": ["Uploading or saving with a known percentage", "Long background work with unknown duration inside a labelled region"],
+      "avoid": [
+        { "instead": "Button loading", "reason": "Use Button loading for an in-place action button, not a progress bar." },
+        { "instead": "Spinner", "reason": "Use Spinner for a short inline wait where no progress value exists." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Progress from '../components/ui/Progress.astro';\n<Progress label=\"Uploading photos\" value={60} />\n<Progress label=\"Checking availability\" />\n```"
+    },
+    {
+      "name": "RadioGroup",
+      "category": "ui",
+      "summary": "A native radio group in a fieldset/legend: exactly one choice from two to seven options, each on a 44px row, with linked help, error and per-option descriptions.",
+      "variants": ["vertical radio group (default)", "with per-option descriptions", "required", "disabled option", "help or error"],
+      "states": ["resting", "hover", "checked", "focus-visible", "disabled option", "error"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "border", "accent", "accent-ink", "accent-strong", "status-error-strong", "radius-pill"],
+      "accessibility": ["Native radio inputs grouped by name inside a fieldset named by its legend; arrow keys move natively, with no JavaScript override", "Group help and error link onto every radio via aria-describedby; an error sets aria-invalid on every option and replaces help", "Per-option descriptions link via aria-describedby merged with the group ids", "44px rows with a 20px circle; the centre dot states the selection, never colour alone", "No transitions or animations; quiet hairline in both voices"],
+      "useFor": ["Exactly one choice from two to seven mutually exclusive options"],
+      "avoid": [
+        { "instead": "Checkbox", "reason": "Use Checkbox when several options may be selected at once or for consent." },
+        { "instead": "Switch", "reason": "Use Switch for a single immediate on/off setting, not a choice among options." },
+        { "instead": "PricingPlans", "reason": "Option-card tiles belong to PricingPlans; an ordinary form radio group stays a quiet stack." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport RadioGroup from '../components/ui/RadioGroup.astro';\n<RadioGroup legend=\"How should we reply?\" name=\"reply\" value=\"email\" help=\"Choose one.\" options={[{ value: 'email', label: 'Email', description: 'Replies within two working days.' }, { value: 'phone', label: 'Phone' }, { value: 'post', label: 'Post' }]} />\n```"
+    },
+    {
+      "name": "Select",
+      "category": "ui",
+      "summary": "A labelled native dropdown for choosing one value from a fixed option set, with the same help and error contract as Input.",
+      "variants": ["required", "disabled", "error", "help", "preset value"],
+      "states": ["hover", "focus-visible", "disabled", "error"],
+      "events": [],
+      "tokens": ["ink", "muted", "paper", "border", "accent-strong", "status-error-strong", "radius-card"],
+      "accessibility": ["Visible persistent label tied by for/id; native select keeps full keyboard support (arrows, type-ahead)", "Error sets aria-invalid and aria-describedby; help links the same way", "Error border and text use status-error-strong; asterisk and focus ring stay accent-strong"],
+      "useFor": ["Fixed choice sets such as sort order, size, or region"],
+      "avoid": [
+        { "instead": "Input", "reason": "Use Input for free text the reader has to type." },
+        { "instead": "Menu", "reason": "Use Menu to run actions; Select submits a value with the form." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Select from '../components/ui/Select.astro';\n<Select label=\"Sort by\" name=\"sort\" options={[{ value: 'newest', label: 'Newest first' }, { value: 'name', label: 'Name, A to Z' }]} value=\"newest\" />\n```"
+    },
+    {
+      "name": "Skeleton",
+      "category": "ui",
+      "summary": "Static quiet hairline placeholders that preserve layout while content loads.",
+      "variants": ["text (lines)", "block", "circle", "optional status label"],
+      "states": ["resting (static, no animation)"],
+      "events": [],
+      "tokens": ["paper-raised", "border", "radius-pill", "radius-card"],
+      "accessibility": ["Decorative by default (aria-hidden=true); shapes are never focusable", "With label becomes role=status with visually hidden label text", "Static only — no pulse or shimmer animation, reduced-motion safe by construction", "Match final content proportions to avoid layout jump and replace with real content when loaded"],
+      "useFor": ["Initial page or list load where preserving layout prevents jumps", "Content blocks awaiting data"],
+      "avoid": [
+        { "instead": "Button loading", "reason": "Use Button loading for an action in progress." },
+        { "instead": "ErrorState", "reason": "Use ErrorState when loading failed, not Skeleton." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Skeleton from '../components/ui/Skeleton.astro';\n<Skeleton lines={3} label=\"Loading drafts\" />\n<Skeleton variant=\"block\" />\n<Skeleton variant=\"circle\" />\n```"
+    },
+    {
+      "name": "Spinner",
+      "category": "ui",
+      "summary": "A quiet hairline ring for short inline or standalone waits with no percentage.",
+      "variants": ["sm", "md (default)", "lg", "decorative (default) or labelled role=status"],
+      "states": ["loading (animated ring)", "reduced-motion (static ring)"],
+      "events": [],
+      "tokens": ["border", "accent-strong", "accent-ink", "radius-pill", "motion-duration-slow"],
+      "accessibility": ["Decorative by default (aria-hidden=true) when placed beside a visible loading label or inside Button", "With label becomes role=status with visually hidden label text", "Ring spin derives from motion-duration-slow; prefers-reduced-motion stops animation leaving a static ring", "Do not stack spinners or auto-loop outside a loading context"],
+      "useFor": ["Short inline or standalone waits with no known percentage", "Beside a loading label in a compact region"],
+      "avoid": [
+        { "instead": "Progress", "reason": "Use Progress when progress amount is known or a full-width indicator is needed." },
+        { "instead": "Button loading", "reason": "Use Button loading for an action button's own busy state." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Spinner from '../components/ui/Spinner.astro';\n<Spinner />\n<Spinner label=\"Loading requests\" />\n```"
+    },
+    {
+      "name": "Switch",
+      "category": "ui",
+      "summary": "A native checkbox carrying role=switch: label left, a 44x24 toggle right, for an immediate on/off preference that saves as it is toggled.",
+      "variants": ["off (default)", "checked", "disabled", "help or error message"],
+      "states": ["resting", "hover", "checked", "focus-visible", "disabled", "error"],
+      "events": [],
+      "tokens": ["paper-raised", "paper", "ink", "muted", "border", "accent", "accent-ink", "accent-strong", "status-error-strong", "radius-pill"],
+      "accessibility": ["Native input type=checkbox with role=switch inside its label row (44px minimum, 44x24 track); never a button role", "The native checked state maps to the switch state, so Space toggles and form submission work with no JavaScript", "Knob position plus the label state the value; colour never carries it alone", "Error sets aria-invalid and aria-describedby to the error id (the error replaces help); help links the same way", "No transitions or animations; quiet hairline in both voices"],
+      "useFor": ["Immediate settings and preferences that save without a submit, such as auto-save or weekly notes"],
+      "avoid": [
+        { "instead": "Checkbox", "reason": "Use Checkbox for a choice submitted with a form; a switch that silently waits for Save misleads." },
+        { "instead": "RadioGroup", "reason": "Use RadioGroup when the setting has more than two mutually exclusive options." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Switch from '../components/ui/Switch.astro';\n<Switch id=\"reply-fast\" name=\"reply-fast\" label=\"Reply within two working days\" checked help=\"Takes effect as soon as you toggle it.\" />\n```"
+    },
+    {
+      "name": "Table",
+      "category": "ui",
+      "summary": "Semantic table inside a labelled focusable scroll region with sortable columns, optional native row selection, and optional trailing per-row action menus; states compose around it.",
+      "variants": ["native semantic table in a labelled focusable scroll region (role=region, tabindex=0, named by the caption id)", "wide tables with more than 4 visible columns get a 40rem min-width and scroll inside the region", "sortable columns (real header buttons, aria-sort on the active header only)", "unsortable columns (plain header)", "Column align start/end plus tabular numerals", "selectable native checkbox column with select-all indeterminate state", "rowActions trailing per-row quiet hairline Menu (iconOnly, fixed quiet cell)", "caption optional (always provide one in use)"],
+      "states": ["resting (no sort applied, no aria-sort on any header)", "hover", "focus-visible on the scroll region and sort buttons", "sorted ascending", "sorted descending", "row selected", "rows partially selected (select-all indeterminate)", "all rows selected", "row action menu open", "loading composed around the table (Skeleton + busy status, outside the component)", "empty composed around the table (EmptyState, outside the component)", "error composed around the table (ErrorState, outside the component)"],
+      "events": ["ds:table-select (bubbling CustomEvent from the table when selection changes; detail { selectedIds, count })", "ds:table-action (bubbling CustomEvent from the table when a row menu item is chosen; detail { rowId, actionId, label }; the nested Menu ds:menu-select event also still bubbles)"],
+      "tokens": ["ink", "muted", "paper", "paper-raised", "border", "accent-soft", "accent-strong", "radius-card", "radius-sm", "radius-pill"],
+      "accessibility": ["Native table semantics: unique caption, th scope=col, and no role=grid; the wrapper is a labelled focusable scroll region (role=region, tabindex=0, aria-labelledby the caption id, fallback aria-label Scrollable table) with a 2px accent-strong focus-visible ring", "Sort buttons are real buttons in header cells with visible labels; aria-sort only on the active header (ascending/descending, never on all headers); sorting moves body rows only, keeps focus, and announces through a hidden polite role=status line 'Sorted by <column>, <direction>, N rows'; never aria-live on the table", "Selection uses native checkboxes: header aria-label Select all rows, row aria-label Select row <id>, select-all indeterminate when partial, 2.75rem (44px) label hit areas, checked box plus accent-soft tint plus accent-strong text (never colour alone), and a hidden polite count status", "Row action triggers are quiet hairline icon-only Menus named '<rowActionsLabel> for <rowLabel>' (for example Request actions for AA-1042) with 2.75rem (44px) targets and the Menu APG keyboard model; ds:menu-select is proxied as ds:table-action with the row id", "No sticky header by default and no card reflow; the page reflows while the table scrolls in its region; no animations or transitions, so reduced-motion safe by construction; selected pair accent-strong on accent-soft passes AA in both modes (8.50 light / 7.33 dark, 48/48 unchanged)", "Island contract for a framework renderer: <Table client:load columns rows />"],
+      "useFor": ["Rows and columns of comparable records, such as orders or invoices", "Wide admin tables that scroll inside their labelled region at narrow widths", "Tables needing native row selection with a select-all header and a selection count", "Tables with per-row actions behind one quiet Menu trigger per row", "Numeric columns right-aligned (align end) with tabular numerals and units in the header"],
+      "avoid": [
+        { "instead": "Card", "reason": "Do not lay out a real table as a grid of cards; there is no card reflow on narrow screens." },
+        { "instead": "Pagination", "reason": "Table shows the rows; Pagination only moves between pages of them." },
+        { "instead": "Sticky header by default", "reason": "A pinned header forces nested vertical scroll and obstructs zoomed viewports; keep lists short with pagination and filters." },
+        { "instead": "role=grid", "reason": "A data table is not an app grid; keep native table semantics and never put a live region on the table." },
+        { "instead": "Inline button stacks per row", "reason": "Three or more row actions belong in the trailing row Menu, one tab stop per row, not buttons stacked in the cell." },
+        { "instead": "Colour-only selection", "reason": "Selection needs the checked box plus tint plus strong text and the polite count, never colour alone." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Table from '../components/ui/Table.astro';\n<Table caption=\"Project requests\" columns={[{ key: 'reference', label: 'Reference', sortable: true }, { key: 'client', label: 'Client' }, { key: 'estimate', label: 'Estimate (CAD)', sortable: true, align: 'end', tabular: true }, { key: 'due', label: 'Due', sortable: true, tabular: true }]} rows={[{ reference: 'AA-1042', client: 'Maple & Main Café', estimate: '4820', due: '2026-12-18' }, { reference: 'AA-1041', client: 'Harbourview Dental', estimate: '640', due: '2026-12-17' }]} selectable rowIdKey=\"reference\" selected={['AA-1042']} rowActions={[{ id: 'view-request', label: 'View request' }, { id: 'edit-estimate', label: 'Edit estimate' }, { id: 'archive-request', label: 'Archive request', danger: true, separatorBefore: true }]} rowActionsLabel=\"Request actions\" />\n```"
+    },
+    {
+      "name": "Tabs",
+      "category": "ui",
+      "summary": "Peer views of the same content in one tab row (two to six short tabs), with automatic activation and static named-slot panels.",
+      "variants": ["no variants; tabs plus optional ariaLabel", "punch default / quiet via data-voice wrapper"],
+      "states": ["selected", "unselected", "focus-visible", "panel focusable"],
+      "events": [],
+      "tokens": ["ink", "paper-raised", "accent-soft", "accent-strong", "radius-pill", "radius-punch"],
+      "accessibility": ["APG tablist/tab/tabpanel roles with aria-selected, aria-controls, and aria-labelledby", "Roving tabindex (one tab stop); ArrowLeft/ArrowRight move and select with wrap, Home/End jump; no disabled tabs", "Panel is focusable (tabindex=0) and its heading matches the tab label", "Content comes from static named slots keyed by tab.id; the row scrolls horizontally and never wraps"],
+      "useFor": ["Two to six peer views such as Overview, Activity, and Files"],
+      "avoid": [
+        { "instead": "Accordion", "reason": "Use Accordion when several sections may stay open at once or stack vertically." },
+        { "instead": "Pagination", "reason": "Use Pagination for ordered pages in one set, Tabs for named peer views." }
+      ],
+      "slots": ["named slot per tab.id (static)"],
+      "example": "```astro\nimport Tabs from '../components/ui/Tabs.astro';\n<Tabs ariaLabel=\"Project views\" tabs={[{ id: 'overview', label: 'Overview' }, { id: 'files', label: 'Files' }]}>\n  <div slot=\"overview\"><h3>Overview</h3><p>Project summary, recent decisions, and the next milestone in one place.</p></div>\n  <div slot=\"files\"><h3>Files</h3><p>Shared documents and exports for this project.</p></div>\n</Tabs>\n```"
+    },
+    {
+      "name": "Textarea",
+      "category": "ui",
+      "summary": "A labelled multi-line text field with the same help and error contract as Input, for messages and notes.",
+      "variants": ["rows (default 4)", "required", "disabled", "error", "help"],
+      "states": ["hover", "focus-visible", "disabled", "error"],
+      "events": [],
+      "tokens": ["ink", "muted", "paper", "border", "accent-strong", "status-error-strong", "radius-card"],
+      "accessibility": ["Visible persistent label tied by for/id", "Error sets aria-invalid and aria-describedby to the error id; help links the same way", "Error border and text use status-error-strong; asterisk and focus ring stay accent-strong", "Resize is vertical only so the field never breaks the layout grid"],
+      "useFor": ["Contact messages, notes, and any longer free text"],
+      "avoid": [
+        { "instead": "Input", "reason": "Use Input for one-line values such as an email address." },
+        { "instead": "Toast", "reason": "Field errors stay inline in the field; Toast is never validation." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Textarea from '../components/ui/Textarea.astro';\n<Textarea label=\"Message\" name=\"message\" rows={5} required placeholder=\"Tell us what you need help with.\" />\n```"
+    },
+    {
+      "name": "ThemeToggle",
+      "category": "ui",
+      "summary": "A three-state theme preference control (System, Light, Dark) that persists explicit choices and keeps the page's theme, color-scheme meta, and token classes in sync without flashing.",
+      "variants": ["three-state segmented control: System (default), Light, Dark", "quiet hairline fixed control in both voices"],
+      "states": ["system active follows OS preference", "light active", "dark active", "focus-visible", "cross-tab/storage sync"],
+      "events": ["ds:theme-change (bubbling CustomEvent with detail { mode, theme })"],
+      "tokens": ["paper-raised", "paper", "ink", "muted", "border", "accent-soft", "accent-strong", "radius-pill"],
+      "accessibility": ["Root is role=group with aria-label Theme; three native buttons System/Light/Dark with visible labels and aria-pressed for active mode; never role=switch for three states", "Selected state is not color alone: accent-soft background, accent-strong bold text, and aria-pressed", "2.75rem (44px) option targets with 2px accent-strong focus-visible rings; no transitions/animations", "System (default) follows prefers-color-scheme and listens for OS changes; Light/Dark persist in localStorage key ds-theme; choosing System removes the key; storage errors are caught; Meta color-scheme and html.dark/data-theme-mode stay in sync; Base pre-paint inline script prevents FOUC; light fallback without JS"],
+      "useFor": ["Optional site theme override when both light and dark themes are supported", "Header actions (when space allows), settings, footer, or lab demos"],
+      "avoid": [
+        { "instead": "Native select", "reason": "Use a native select in a longer settings form, or ThemeToggle for a compact three-state control." },
+        { "instead": "Two-state icon button", "reason": "A binary sun/moon button cannot express System default or let users return to following the OS preference." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport ThemeToggle from '../components/ui/ThemeToggle.astro';\n<ThemeToggle />\n```"
+    },
+    {
+      "name": "Toast",
+      "category": "ui",
+      "summary": "A once-per-page singleton region for lightweight confirmations (saved, copied, sent) and persistent errors, driven by the ds:toast event.",
+      "variants": ["status success (mint chip, check icon, auto-dismiss)", "status info (periwinkle chip, info icon, auto-dismiss)", "status error (error chip, persists until dismissed)"],
+      "states": ["entering", "visible", "paused on hover/focus", "closing", "reduced-motion instant"],
+      "events": ["ds:toast CustomEvent on document; detail { status: 'success' | 'info' | 'error', title, message?, duration? } — duration 0 persists"],
+      "tokens": ["paper-raised", "ink", "muted", "accent-ink", "accent-soft", "accent-strong", "status-success-soft", "status-info-soft", "status-error-soft", "status-error-strong", "radius-punch", "radius-pill"],
+      "accessibility": ["Persistent sr-only announcers: polite role=status for success/info, assertive role=alert for errors only; the visual toast is never aria-live", "Focus is never moved into the toast; if the focused close button is removed, focus returns to the triggering element", "Success/info auto-dismiss after 5s, pausable on hover/focus; errors persist with a Stays until dismissed badge", "Success/info chips pair status soft fills with accent-ink text plus an icon and status word; never colour alone", "Fixed punch exception: the quiet wrapper does not calm Toast"],
+      "useFor": ["Saved, copied, and sent confirmations after an action", "A failure the reader must see but that does not block the page"],
+      "avoid": [
+        { "instead": "Input", "reason": "Validation errors belong inline in Input/Textarea via aria-invalid, not in a toast." },
+        { "instead": "ErrorState", "reason": "Use ErrorState (or a banner) for important, time-sensitive, or legal messages; Toast can be missed." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Toast from '../components/ui/Toast.astro';\n<!-- Render once per page, then dispatch from any control: -->\n<Toast />\n```\n```js\ndocument.dispatchEvent(new CustomEvent('ds:toast', { detail: { status: 'success', title: 'Changes saved', message: 'Your profile is up to date.' } }));\n```"
+    },
+    {
+      "name": "Tooltip",
+      "category": "ui",
+      "summary": "Brief plain-text help revealed on hover or focus of one real interactive trigger, described via aria-describedby with no extra tab stop.",
+      "variants": ["position top (default)", "position bottom"],
+      "states": ["hidden", "revealed on hover/focus-within", "dismissed with Escape"],
+      "events": [],
+      "tokens": ["ink", "paper", "radius-sm"],
+      "accessibility": ["Wrap exactly one real interactive trigger (Button, link, or icon button with its own accessible name); the wrapper is non-focusable", "Script merges the bubble id into the trigger's aria-describedby, preserving existing ids", "Plain-text bubble only (role=tooltip), never focusable or interactive; wraps at a maximum of 18rem and is hoverable via a bridge", "Escape dismisses without moving focus; dismissed state clears on focus, blur, or pointer leave; instant under reduced motion"],
+      "useFor": ["A short hint on a control whose label is not self-evident", "Supplementary help that is not needed to complete the task"],
+      "avoid": [
+        { "instead": "Input", "reason": "Essential instructions belong in a label or help text, not a tooltip on static text." },
+        { "instead": "Modal", "reason": "Rich or interactive hover content needs a dialog/disclosure pattern, not a Tooltip bubble." }
+      ],
+      "slots": ["default (one real interactive trigger)"],
+      "example": "```astro\nimport Tooltip from '../components/ui/Tooltip.astro';\nimport Button from '../components/ui/Button.astro';\n<Tooltip text=\"Copies a shareable link to your clipboard\"><Button variant=\"outline\">Copy share link</Button></Tooltip>\n```"
+    },
+    {
+      "name": "AuthForm",
+      "category": "pattern",
+      "summary": "A sign-in recipe at form width: PageHeader plus a Card with email, password, a labelled error summary, and submit-only validation.",
+      "variants": ["id (generated unique suffix when omitted)", "error (one generic server failure message)", "email repopulates the submitted email; the password is never repopulated"],
+      "states": ["resting", "summary shown (focus moves to it)", "inline field error", "field error cleared on edit"],
+      "events": [],
+      "tokens": ["ink", "muted", "paper", "accent-strong", "status-error-soft", "status-error-strong"],
+      "accessibility": ["Unique form, summary, and field ids derived from the id prop; labels stay visible with a required asterisk and an All fields are required note", "Error summary is a labelled group (role=group, aria-labelledby, tabindex=-1) headed There is a problem with a linked list; it receives focus on invalid submit and has no live-alert role, so there is no double announcement", "Inline errors link via aria-invalid and aria-describedby, use identical wording, and clear on edit once valid", "Validation runs on submit only (novalidate plus native constraints); server failure is one generic message that never reveals whether the email exists", "Submit is never disabled to enforce validity"],
+      "useFor": ["Sign-in with email and password using the shipped recipe"],
+      "avoid": [
+        { "instead": "Input", "reason": "Compose Input/Textarea/Select plus Button for sign-up or contact forms; AuthForm is sign-in only." },
+        { "instead": "Toast", "reason": "Sign-in failures belong in the summary and inline errors, never in a toast." }
+      ],
+      "slots": ["below"],
+      "example": "```astro\nimport AuthForm from '../components/patterns/AuthForm.astro';\n<AuthForm id=\"sign-in\" action=\"/login\" />\n<!-- After a failed server submit, pass one generic message: -->\n<AuthForm id=\"sign-in\" action=\"/login\" error=\"We could not sign you in with those details.\" />\n```"
+    },
+    {
+      "name": "Breadcrumbs",
+      "category": "pattern",
+      "summary": "A secondary trail for deep hierarchies of three levels or more, ending in the unlinked current page, with middle levels collapsed when narrow.",
+      "variants": ["maxVisible (default 4) controls when middle ancestors collapse", "overflow disclosure when the measured width overflows"],
+      "states": ["resting", "overflow open", "focus-visible"],
+      "events": [],
+      "tokens": ["ink", "muted", "accent-strong", "paper"],
+      "accessibility": ["Nav landmark labelled by ariaLabel (default Breadcrumb) wrapping an ordered list plus a current-page span with aria-current=page (never a link)", "Root, parent, and current stay visible; middle ancestors collapse into an accessible ellipsis disclosure with aria-expanded/aria-controls", "Escape and outside click close the disclosure and return focus; ResizeObserver and document.fonts.ready drive the width check", "Native Tab/Enter only; no arrow-key handlers and no disabled concept; the trail never wraps onto multiple lines"],
+      "useFor": ["Deep hierarchies such as Home, Library, Projects, then the current project"],
+      "avoid": [
+        { "instead": "Nav", "reason": "Flat sites and primary navigation use Nav links, not a breadcrumb trail." },
+        { "instead": "Pagination", "reason": "Linear step journeys and page-through-result sets use Pagination, not Breadcrumbs." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport Breadcrumbs from '../components/patterns/Breadcrumbs.astro';\n<Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Library', href: '/library' }, { label: 'Projects', href: '/library/projects' }]} current=\"Atlas project\" />\n```"
+    },
+    {
+      "name": "EmptyState",
+      "category": "pattern",
+      "summary": "A centred tray icon, headline, and helper line for a region with nothing in it yet, plus the next step as an action.",
+      "variants": ["headingLevel 2/3/4 (default 2)", "default title and body when omitted"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["paper", "paper-raised", "ink", "muted", "border", "radius-slab", "radius-pill"],
+      "accessibility": ["Section labelled by its title; the tray icon is decorative (aria-hidden)", "Title renders at headingLevel; keep it in heading order with one h1 per page", "The action slot holds the single next step, such as a Button"],
+      "useFor": ["An empty list, search result set, or workspace before the first item exists"],
+      "avoid": [
+        { "instead": "ErrorState", "reason": "Use ErrorState when something failed; EmptyState is for nothing-there-yet, not errors." },
+        { "instead": "Card", "reason": "Use EmptyState instead of an empty Card so the region still names the situation and next step." }
+      ],
+      "slots": ["default (action)"],
+      "example": "```astro\nimport EmptyState from '../components/patterns/EmptyState.astro';\nimport Button from '../components/ui/Button.astro';\n<EmptyState title=\"No projects yet\" body=\"Projects you create will appear here.\">\n  <Button>Create your first project</Button>\n</EmptyState>\n```"
+    },
+    {
+      "name": "ErrorState",
+      "category": "pattern",
+      "summary": "A centred warning panel for a failed region, pairing the status-error chip and title with a plain next step.",
+      "variants": ["headingLevel 1/2/3/4 (default 2)", "live opt-in (role=alert on the message)", "default title and body when omitted"],
+      "states": ["resting", "live announcement (only with live)"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "border", "status-error-soft", "status-error-strong", "radius-slab", "radius-pill"],
+      "accessibility": ["Status colour always pairs with a warning icon plus a visible title (never colour alone)", "live is opt-in only: the inner message gets role=alert; the section itself stays a labelled region", "Title renders at headingLevel: a standalone error/404 page uses headingLevel 1 for the page's single h1, nested below an existing h1 uses 2–4; error copy names what failed and how to fix it, without blaming the reader"],
+      "useFor": ["A failed load, search, or save that leaves the region unusable", "Important messages that must not be missed (instead of a toast)"],
+      "avoid": [
+        { "instead": "EmptyState", "reason": "Use EmptyState for an empty region with nothing wrong." },
+        { "instead": "Toast", "reason": "Use Toast only for transient confirmations; a blocking failure belongs in ErrorState." }
+      ],
+      "slots": ["default (action)"],
+      "example": "```astro\nimport ErrorState from '../components/patterns/ErrorState.astro';\nimport Button from '../components/ui/Button.astro';\n<ErrorState title=\"Orders did not load\" body=\"Check your connection and try again.\">\n  <Button variant=\"outline\">Try again</Button>\n</ErrorState>\n```"
+    },
+    {
+      "name": "Footer",
+      "category": "pattern",
+      "summary": "A hairline site footer with muted small print on the left and a link slot on the right, on the page-width inner frame.",
+      "variants": ["no variants; note prop optional"],
+      "states": ["resting", "link hover", "link focus-visible"],
+      "events": [],
+      "tokens": ["border", "muted", "accent-strong"],
+      "accessibility": ["Footer landmark with real links in the default slot", "Links keep a visible accent-strong focus ring; muted text on paper passes AA", "Inner width uses the page container and gutter layout tokens, so it aligns with Header"],
+      "useFor": ["Closing every page with the small-print note and utility links"],
+      "avoid": [
+        { "instead": "Nav", "reason": "Primary navigation lives in Header/Nav at the top; the footer slot is for secondary links." },
+        { "instead": "EmptyState", "reason": "Use EmptyState inside main for an empty region, not the site footer." }
+      ],
+      "slots": ["default (links)"],
+      "example": "```astro\nimport Footer from '../components/patterns/Footer.astro';\n<Footer note=\"Trio + Punch design system, version 1.3.0.\">\n  <a href=\"/guide\">Guide</a>\n  <a href=\"/design\">Component lab</a>\n</Footer>\n```"
+    },
+    {
+      "name": "Header",
+      "category": "pattern",
+      "summary": "A responsive sticky site header composing the brand link, primary Nav, and an optional actions slot; below 56rem the nav and actions collapse into a non-modal in-flow disclosure panel controlled by a quiet hairline Menu/Close toggle.",
+      "variants": ["brandLabel (default Studio) / brandHref (default /) optional", "optional navLabel (default Primary)", "actions slot optional (wrapper only rendered when present)", "responsive disclosure below 56rem (Menu/Close toggle; stacked links + actions panel)", "desktop inline row at or above 56rem; no-JavaScript stacked visible fallback"],
+      "states": ["resting desktop inline (sticky)", "mobile closed (Menu label, panel hidden once enhanced)", "mobile open (Close label, in-flow panel shown)", "current page link (aria-current=page)", "no-JS stacked visible (toggle hidden, links/actions visible)", "brand link and toggle focus-visible"],
+      "events": [],
+      "tokens": ["paper", "paper-raised", "border", "ink", "muted", "accent-soft", "accent-strong", "radius-pill", "radius-sm"],
+      "accessibility": ["Toggle is a real button with aria-expanded (false at rest) and aria-controls pointing at the unique panel id (ds-site-nav- suffix); visible Menu/Close text spans carry the accessible name with decorative aria-hidden menu/close icons", "Escape closes and returns focus to the toggle; outside click, focusout leaving the header, panel link activation, and crossing to the 56rem breakpoint also close; no focus trap, no scroll lock, no backdrop", "Site navigation stays ordinary nav landmark, list, and anchors (never role=menu); current link carries aria-current=page as accent-soft background + accent-strong bold, not colour alone", "Panel wraps the Nav plus the optional actions slot (conditional wrapper); at most one primary action", "2.75rem (44px) targets on toggle, stacked links, and panel actions; 2px accent-strong focus-visible rings; quiet hairline toggle fixed in both voices", "No animations or transitions (instant open/close, reduced-motion safe by construction); no-JS fallback keeps toggle hidden and nav/actions visible stacked at narrow widths and inline on desktop", "Header landmark; brand is a real anchor and Nav inside carries the primary landmark label from navLabel; brand mark is decorative (aria-hidden); sticky bar clears jumped-to content via the theme scroll-padding"],
+      "useFor": ["Every page frame, paired with PageHeader, main, and Footer", "Responsive site navigation below 56rem via the Menu/Close disclosure panel (actions move into the panel on narrow screens)"],
+      "avoid": [
+        { "instead": "Nav", "reason": "Use Nav alone only for an in-page link list; a page shell should use Header." },
+        { "instead": "Menu", "reason": "Site navigation links belong in Header/Nav; Menu is for actions, not page links." }
+      ],
+      "slots": ["actions"],
+      "example": "```astro\nimport Header from '../components/patterns/Header.astro';\n<Header brandLabel=\"Trio + Punch\" brandHref=\"/\" items={[{ href: '/', label: 'Home', current: true }, { href: '/guide', label: 'Guide' }, { href: '/contact', label: 'Contact' }]} />\n```"
+    },
+    {
+      "name": "PageHeader",
+      "category": "pattern",
+      "summary": "The compact page opener: an eyebrow, the single display h1, a lede at the reading measure, and one optional actions row.",
+      "variants": ["eyebrow optional", "lede optional", "actions slot only rendered when present"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["ink", "muted", "accent-strong"],
+      "accessibility": ["Renders the page h1 exactly once; use it once per page and never skip heading levels after it", "Title uses the h1 role and the lede is capped at the lede measure for readable line length", "The actions wrapper only renders when the slot has content, so no empty row appears"],
+      "useFor": ["Opening each page before its main content"],
+      "avoid": [
+        { "instead": "Card", "reason": "A Card title is an h2/h3 inside content; the page opener belongs in PageHeader." },
+        { "instead": "Badge", "reason": "An eyebrow is plain text here; do not turn it into a pill Badge hero." }
+      ],
+      "slots": ["actions"],
+      "example": "```astro\nimport PageHeader from '../components/patterns/PageHeader.astro';\nimport Button from '../components/ui/Button.astro';\n<PageHeader eyebrow=\"Guide\" title=\"Returning a library book\" lede=\"Renew online, by phone, or at the front desk. Your card number is all you need.\">\n  <span slot=\"actions\"><Button href=\"/contact\">Ask the library</Button></span>\n</PageHeader>\n```"
+    },
+    {
+      "name": "HeroSplit",
+      "category": "section",
+      "summary": "The editorial split hero (Option A, half of the hero pair with HeroStatement): left-aligned copy with a real visual in the visual slot, or a single full-width copy column when no slot is given.",
+      "variants": ["headingLevel 1/2 (default 1)", "with visual slot (7fr/5fr at md)", "without visual slot (full-width copy, no placeholder)"],
+      "states": ["resting", "hover/focus actions inherited from Button"],
+      "events": [],
+      "tokens": ["paper", "paper-raised", "border", "border-hairline", "ink", "muted", "accent-strong", "radius-card", "radius-pill", "layout-gutter", "layout-section", "measure-lede"],
+      "accessibility": ["Landmark section labelled by its heading (aria-labelledby with a generated heading id)", "The heading renders once at headingLevel; never skip levels after it", "Actions are real Button links (href renders a real anchor); exactly one primary", "The visual slot wrapper is a plain div: give any content inside it its own accessible name", "Facts render as muted body-sm text with decorative separators aria-hidden"],
+      "useFor": ["Opening a page that has a real visual to show beside the headline", "Landing pages that lead with one clear action and supporting facts"],
+      "avoid": [
+        { "instead": "HeroStatement", "reason": "Use HeroStatement for a type-only page opener with nothing real to show yet; never fill the visual slot with placeholder art or a gradient glow." },
+        { "instead": "PageHeader", "reason": "PageHeader is the compact inner-page opener; HeroSplit is the full hero at the top of a landing page." }
+      ],
+      "slots": ["visual"],
+      "example": "```astro\nimport HeroSplit from '../sections/HeroSplit.astro';\n<HeroSplit eyebrow=\"Tidewater Books\" title=\"Order books online and pick them up on Barrington Street.\" lede=\"A small shop with a deep shelf, a weekly book club, and special orders that usually arrive in two days.\" primaryLabel=\"Browse new arrivals\" primaryHref=\"#features\" secondaryLabel=\"Join the book club\" secondaryHref=\"#faq\" facts={['Mon–Sat 10–6', 'Special orders in about 2 days']} headingLevel={1}>\n  <div slot=\"visual\">Real content: a staff-pick card, a photo with alt text, or a short list.</div>\n</HeroSplit>\n```"
+    },
+    {
+      "name": "HeroStatement",
+      "category": "section",
+      "summary": "The typographic hero (half of the hero pair with HeroSplit): left-aligned display type, one primary action row, and a hairline facts list — no visual slot and no placeholder art.",
+      "variants": ["headingLevel 1/2 (default 1)"],
+      "states": ["resting", "hover/focus actions inherited from Button"],
+      "events": [],
+      "tokens": ["paper", "border", "border-hairline", "ink", "muted", "layout-gutter", "layout-section", "measure-lede"],
+      "accessibility": ["Landmark section labelled by its heading (aria-labelledby with a generated heading id)", "The heading renders once at headingLevel; never skip levels after it", "Actions are real Button links (href renders a real anchor); exactly one primary", "Facts are a real ul list in muted body-sm type under a hairline"],
+      "useFor": ["Opening a page when there is nothing real to show yet", "Editorial or text-led landing pages that earn a display headline"],
+      "avoid": [
+        { "instead": "HeroSplit", "reason": "Use HeroSplit when a real visual exists; do not fake a visual slot with a stock image or gradient." },
+        { "instead": "PageHeader", "reason": "PageHeader is the compact inner-page opener; HeroStatement is the full typographic hero." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport HeroStatement from '../sections/HeroStatement.astro';\n<HeroStatement eyebrow=\"Tidewater Books\" title=\"A small shop with a deep shelf.\" lede=\"New titles every Tuesday, staff picks with shelf notes, and special orders that usually arrive in two days.\" primaryLabel=\"Browse new arrivals\" primaryHref=\"#features\" facts={['Left-aligned', 'No visual slot', 'Same actions + facts row']} headingLevel={1} />\n```"
+    },
+    {
+      "name": "FeatureRows",
+      "category": "section",
+      "summary": "Editorial feature rows: a split header (label left, title and lede right) over full-width hairline rows (label left, heading, body, and optional detail right) — never a card grid or trio of equal cards.",
+      "variants": ["2–5 rows recommended (max 5)", "optional label, lede, and per-row detail"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["paper", "border", "border-hairline", "ink", "muted", "layout-gutter", "layout-section", "measure-prose"],
+      "accessibility": ["Landmark section labelled by its h2; each row title is an h3 so heading levels never skip", "Row labels are plain muted text, not headings or links", "Detail lines are captions in muted type; the body text carries the meaning at full contrast"],
+      "useFor": ["Listing a short set of distinct services or facts, each with its own heading", "Replacing a row of identical feature cards with editorial rows"],
+      "avoid": [
+        { "instead": "Card", "reason": "A row of equal Cards reads as a bento grid; use FeatureRows for scannable editorial rows, and Card only for one grouped panel." },
+        { "instead": "StatsStrip", "reason": "Use StatsStrip when the content is numbers, not titled prose rows." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport FeatureRows from '../sections/FeatureRows.astro';\n<FeatureRows label=\"What the shop does\" title=\"Four things we do well.\" lede=\"New titles, staff picks, special orders, and a weekly club — each a separate row.\" items={[{ label: 'New arrivals', title: 'Fresh titles on the front table.', body: 'New fiction and nonfiction arrive every Tuesday. Reserve online for pickup.', detail: 'New arrivals update weekly.' }, { label: 'Book club', title: 'Thursdays at 7 pm, twelve seats.', body: 'A monthly fiction club with a short reading guide.', detail: 'Sign up online or at the counter.' }]} />\n```"
+    },
+    {
+      "name": "QuoteSection",
+      "category": "section",
+      "summary": "A single editorial pull quote in a semantic figure with an eyebrow label and a name/role/org caption at the narrow measure — no carousel, avatars, or decorative glyphs.",
+      "variants": ["single quote only", "optional label, role, and org"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "layout-section", "measure-prose"],
+      "accessibility": ["Landmark section labelled \"Quote\"; the quotation is a real blockquote and the attribution a figcaption", "The name renders strong in ink while role/org stay muted but full-contrast body text", "Use only real, attributable quotes; a placeholder quote teaches readers to distrust the page"],
+      "useFor": ["One strong testimonial or press quote at the narrow reading measure", "Breaking up a long page with a single human voice"],
+      "avoid": [
+        { "instead": "Card", "reason": "A quoted Card with an avatar reads as a testimonial carousel; one figure here is the whole recipe." },
+        { "instead": "StatsStrip", "reason": "Use StatsStrip for numbers; QuoteSection is for one attributed voice." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport QuoteSection from '../sections/QuoteSection.astro';\n<QuoteSection label=\"From the shop\" quote=\"The staff picks shelf does the reading list for me — and every note says why.\" name=\"Marion L.\" role=\"Thursday fiction club member\" />\n```"
+    },
+    {
+      "name": "StatsStrip",
+      "category": "section",
+      "summary": "A compact stats band: a hairline-topped strip of 2–4 real numbers with tabular numerals, optional label, and per-stat notes — real numbers only.",
+      "variants": ["2–4 stats recommended (max 4)", "optional label and per-stat note"],
+      "states": ["resting"],
+      "events": [],
+      "tokens": ["paper", "border", "border-hairline", "ink", "muted", "layout-gutter", "layout-section-compact"],
+      "accessibility": ["Landmark section labelled \"Key numbers\"; values are plain paragraphs, not headings", "Values use tabular numerals so digits align across the strip", "Every number must be real and checkable; invented figures are a content defect, not decoration"],
+      "useFor": ["A compact band of factual numbers (hours, counts, typical times)", "Supporting a claim already made in prose with countable evidence"],
+      "avoid": [
+        { "instead": "FeatureRows", "reason": "Use FeatureRows when each item needs a heading and a sentence, not just a number." },
+        { "instead": "Card", "reason": "Cards inflate each number into a panel; the strip keeps them quiet and scannable." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport StatsStrip from '../sections/StatsStrip.astro';\n<StatsStrip label=\"The shop in three numbers\" items={[{ value: '10–6', label: 'Open Monday to Saturday', note: 'Closed Sundays' }, { value: '2 days', label: 'Typical special order', note: 'Most titles arrive in two days' }, { value: '12', label: 'Seats at the book club', note: 'Thursdays at 7 pm' }]} />\n```"
+    },
+    {
+      "name": "PricingPlans",
+      "category": "section",
+      "summary": "Pricing plans in Cards: quiet hairline plans beside at most one punch recommended plan (accent Badge and the only primary Button), with tabular-numeral prices and full-width card CTAs.",
+      "variants": ["2–3 plans recommended", "max 1 recommended (punch + accent Badge + primary Button)", "all other plans quiet with secondary Buttons"],
+      "states": ["recommended plan punch", "secondary plans quiet", "hover/focus inherited from Card and Button"],
+      "events": [],
+      "tokens": ["paper", "paper-raised", "border", "ink", "muted", "accent-soft", "accent-strong", "radius-pill", "layout-gutter", "layout-section", "measure-prose"],
+      "accessibility": ["Landmark section labelled by its h2; each plan name is an h3 so levels never skip", "Exactly one primary action on the page comes from the recommended plan; the rest are secondary", "Prices use tabular numerals; the period is muted caption text beside the amount", "The Recommended Badge is text, not colour alone, and names its plan"],
+      "useFor": ["Two or three real plans with comparable features and prices", "One recommended plan a reader should notice first"],
+      "avoid": [
+        { "instead": "Button", "reason": "Do not style every plan CTA primary; only the recommended plan earns the primary Button." },
+        { "instead": "Card", "reason": "Hand-built Cards lose the quiet/punch split and the full-width CTA; compose PricingPlans instead." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport PricingPlans from '../sections/PricingPlans.astro';\n<PricingPlans label=\"Gift plans\" title=\"Gift subscriptions, three ways.\" lede=\"One new paperback a month, picked for the reader.\" plans={[{ name: 'Monthly', price: '$18', period: 'per month', description: 'One new paperback each month.', features: ['One new paperback each month', 'Staff pick with a shelf note', 'Free pickup on Barrington Street'], ctaLabel: 'Choose monthly', ctaHref: '#formcta' }, { name: 'Three months', price: '$48', period: 'one time', description: 'Three monthly picks, prepaid and gift-wrapped.', features: ['Three monthly picks', 'Staff pick with a shelf note', 'Free pickup on Barrington Street', 'Gift wrap included'], ctaLabel: 'Choose three months', ctaHref: '#formcta', recommended: true }]} note=\"Prices include taxes. Swap a pick at the counter any month.\" />\n```"
+    },
+    {
+      "name": "FaqSection",
+      "category": "section",
+      "summary": "The FAQ section wrapper: a quiet heading block over the existing Accordion in the default slot (5–8 real questions recommended), delegating all panel content to static Accordion slots.",
+      "variants": ["quiet default", "punch opt-in via voice prop", "5–8 items via Accordion"],
+      "states": ["resting", "accordion open/closed inherited from Accordion"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "layout-section", "measure-prose"],
+      "accessibility": ["Landmark section labelled by its h2; Accordion triggers render at h3 via headingLevel={3}", "Quiet default keeps the FAQ in Calm voice so it never outshouts the page", "Panel content is real static named slots in the consumer's Accordion; APG semantics come from Accordion"],
+      "useFor": ["A full page or page-level FAQ of 5–8 real questions with short answers", "Objection-handling answers near a form or pricing block"],
+      "avoid": [
+        { "instead": "Accordion", "reason": "Use bare Accordion for a small in-page disclosure group; a page-level FAQ belongs in FaqSection with its heading block." },
+        { "instead": "FeatureRows", "reason": "Use FeatureRows when every answer must be visible at a glance, not disclosed on request." }
+      ],
+      "slots": ["default"],
+      "example": "```astro\nimport FaqSection from '../sections/FaqSection.astro';\nimport Accordion from '../components/ui/Accordion.astro';\n<FaqSection label=\"Questions\" title=\"Good to know.\" lede=\"Five questions people ask before they order.\">\n  <Accordion items={[{ id: 'pickup', title: 'When do special orders arrive?' }, { id: 'returns', title: 'Can I return a book?' }]} headingLevel={3}>\n    <div slot=\"pickup\"><p>Most special orders arrive in about two days. We email you when the book reaches the counter.</p></div>\n    <div slot=\"returns\"><p>Unread books in resalable condition can be returned within 30 days with a receipt.</p></div>\n  </Accordion>\n</FaqSection>\n```"
+    },
+    {
+      "name": "FormCta",
+      "category": "section",
+      "summary": "A compact contact CTA: editorial copy beside a quiet Card form with fixed Name, Email address, and Message fields (visible labels, required markers, autocomplete, unique ids) and one never-disabled submit.",
+      "variants": ["quiet Card form", "optional label, lede, note"],
+      "states": ["resting", "field focus/error inherited from Input and Textarea"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "layout-gutter", "layout-section", "measure-lede"],
+      "accessibility": ["Landmark section labelled by its h2; every field has a visible label and a required marker", "Autocomplete is name/email; ids are generated unique per instance", "The submit is never disabled; the form posts to the action prop (default #) with no custom JS", "Quiet Card voice keeps the single CTA calm beside the copy column"],
+      "useFor": ["One short contact or request form beside a clear promise", "Replacing a bare mailto link with a real labelled form"],
+      "avoid": [
+        { "instead": "AuthForm", "reason": "AuthForm is for sign-in flows; FormCta is a contact/request form with fixed fields." },
+        { "instead": "Button", "reason": "A lone Button cannot collect a request; use the form fields here and point action at a real endpoint." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport FormCta from '../sections/FormCta.astro';\n<FormCta label=\"Contact\" title=\"Ask us to order a book.\" lede=\"Tell us the title and author and we will confirm availability before you pay.\" submitLabel=\"Send request\" action=\"/api/order\" note=\"We reply within one business day.\" />\n```"
+    },
+    {
+      "name": "CtaBand",
+      "category": "section",
+      "summary": "The full-bleed ink call-to-action band: one primary Button action plus an optional paper text link on the inverse paper/ink pair — once per page, before the footer.",
+      "variants": ["headingLevel 2/3 (default 2)", "one primary + optional paper text link"],
+      "states": ["resting", "hover/focus inherited from Button; paper focus ring on ink"],
+      "events": [],
+      "tokens": ["ink", "paper", "accent", "layout-section", "measure-lede"],
+      "accessibility": ["Landmark section labelled by its heading; never skip heading levels", "The primary Button focus ring is overridden to paper so it stays visible on ink", "The optional secondary action is a real paper text link with underline offset and a paper focus ring", "One primary action only; use once per page so the band stays the closing beat"],
+      "useFor": ["The single closing action before the footer", "A high-contrast final beat after pricing or FAQ sections"],
+      "avoid": [
+        { "instead": "FooterColumns", "reason": "The band is the loud closing action; the footer below it stays quiet and structural — never compete with it." },
+        { "instead": "Button", "reason": "A lone Button lacks the full-bleed inverse band; use CtaBand once, not a row of bands." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport CtaBand from '../sections/CtaBand.astro';\n<CtaBand label=\"Visit the shop\" title=\"Come in and browse the new arrivals.\" body=\"We are on Barrington Street, Monday to Saturday, 10 to 6.\" primaryLabel=\"Back to the top\" primaryHref=\"#top\" secondaryLabel=\"Read the FAQ\" secondaryHref=\"#faq\" />\n```"
+    },
+    {
+      "name": "FooterColumns",
+      "category": "section",
+      "summary": "A multi-column quiet structural footer: a brand block plus 1–3 labelled nav columns and an optional bottom bar — it complements the compact Footer pattern and never competes with the CTA band.",
+      "variants": ["brand + 1–3 link columns", "optional blurb, note, and bottom links"],
+      "states": ["resting", "link hover/focus-visible (accent-strong)"],
+      "events": [],
+      "tokens": ["paper", "ink", "muted", "border", "border-hairline", "accent-strong", "layout-gutter", "layout-section-compact", "measure-prose"],
+      "accessibility": ["Footer landmark; each link column is a nav labelled by its column title", "Column titles and the brand label are styled text, not headings, so the outline stays clean", "Links are at least 24px targets with visible accent-strong focus rings and hover underlines", "No coral fills; hover colour alone never carries meaning — the label text does"],
+      "useFor": ["The structural footer on pages with real multi-column wayfinding", "Paired below CtaBand as the quiet closing furniture"],
+      "avoid": [
+        { "instead": "Footer", "reason": "Use the compact Footer pattern for one-line footers; FooterColumns is for real multi-column structure." },
+        { "instead": "CtaBand", "reason": "The footer must stay quiet; put the loud closing action in the single CtaBand above it." }
+      ],
+      "slots": [],
+      "example": "```astro\nimport FooterColumns from '../sections/FooterColumns.astro';\n<FooterColumns brandLabel=\"Tidewater Books\" blurb=\"A small shop on Barrington Street.\" columns={[{ title: 'Shop', links: [{ href: '#features', label: 'New arrivals' }, { href: '#plans', label: 'Gift subscriptions' }] }, { title: 'Visit', links: [{ href: '#formcta', label: 'Contact' }, { href: '/design', label: 'Design lab' }] }]} bottomLinks={[{ href: '#top', label: 'Back to top' }, { href: '/', label: 'Home' }]} />\n```"
+    }
+  ]
+}

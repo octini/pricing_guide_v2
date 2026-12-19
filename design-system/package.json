@@ -1,0 +1,42 @@
+{
+  "name": "design-system",
+  "version": "1.3.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Ryan King",
+  "description": "Original portable design system — portfolio trio + punch voice on DTCG tokens. Icons: Phosphor (MIT) via phosphor-astro.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "tokens:build": "style-dictionary build --config sd.config.js && node scripts/assemble-tokens.mjs",
+    "contrast": "node scripts/contrast.mjs",
+    "doctor": "impeccable doctor",
+    "smoke": "node scripts/smoke.mjs",
+    "starter:sync": "node scripts/sync-starter.mjs",
+    "starter:check": "node scripts/sync-starter.mjs --check",
+    "audit": "node scripts/audit.mjs",
+    "audit:starter": "node scripts/audit.mjs --root starter",
+    "benchmark": "node scripts/benchmark.mjs",
+    "catalog:build": "node scripts/build-catalog.mjs",
+    "catalog:check": "node scripts/build-catalog.mjs --check",
+    "test:browser": "npm run build && node scripts/browser-test.mjs",
+    "test:browser:update": "npm run build && node scripts/browser-test.mjs --update-snapshots"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "astro": "^7.2.2",
+    "phosphor-astro": "^2.1.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "overrides": {
+    "memfs": "4.71.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "impeccable": "^4.1.0",
+    "style-dictionary": "^4.4.0"
+  }
+}

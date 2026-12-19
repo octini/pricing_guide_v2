@@ -1,0 +1,182 @@
+---
+// Starter guide route `/guide`. Breadcrumbs above the PageHeader,
+// prose sections on the layout primitives, a starter-file table, and
+// an Accordion of the questions new projects actually ask.
+import Base from '../layouts/Base.astro';
+import Header from '../components/patterns/Header.astro';
+import Footer from '../components/patterns/Footer.astro';
+import PageHeader from '../components/patterns/PageHeader.astro';
+import Breadcrumbs from '../components/patterns/Breadcrumbs.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import Table from '../components/ui/Table.astro';
+
+const navItems = [
+  { href: '/', label: 'Overview' },
+  { href: '/guide', label: 'Guide', current: true },
+  { href: '/contact', label: 'Contact' },
+];
+
+const accordionItems = [
+  { id: 'tokens', title: 'Where do tokens live?' },
+  { id: 'accent', title: 'How do I change the accent?' },
+  { id: 'quiet', title: 'When do I use the quiet wrapper?' },
+  { id: 'pages', title: 'Where do new pages go?' },
+];
+---
+<Base title="Guide — Trio + Punch starter">
+  <Header brandLabel="Trio + Punch" brandHref="/" items={navItems} />
+  <main id="main-content" tabindex="-1">
+    <div class="ds-container">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }]} current="Guide" />
+      <PageHeader
+        eyebrow="Guide"
+        title="How the starter fits together."
+        lede="The frame, tokens, and components in plain language."
+      />
+    </div>
+
+    <section class="ds-section" aria-labelledby="guide-frame-heading">
+      <div class="ds-container">
+        <div class="ds-stack">
+          <h2 id="guide-frame-heading" class="ds-type-h2">The frame</h2>
+          <p class="ds-type-body ds-measure-prose">
+            Every page renders through the Base layout, which imports the
+            global theme once and puts the skip link first in the body.
+            Header gives the page its brand and primary navigation,
+            PageHeader opens the content with the single h1, and Footer
+            closes it. Between them, the main landmark is the skip target,
+            so keyboard and screen-reader users land in the right place on
+            every page.
+          </p>
+          <p class="ds-type-body ds-measure-prose">
+            Structure inside the page comes from four layout primitives:
+            the container sets the page measure and gutter, the section
+            sets vertical rhythm, the grid lays out asymmetric editorial
+            rows, and the stack spaces blocks in a single column. One
+            container per section, never nested — full-bleed backgrounds
+            go on the outer section element.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section ds-section--compact" aria-labelledby="guide-tokens-heading">
+      <div class="ds-container">
+        <div class="ds-stack">
+          <h2 id="guide-tokens-heading" class="ds-type-h2">Tokens are the source</h2>
+          <p class="ds-type-body ds-measure-prose">
+            All colour, type, spacing, radius, shadow, and motion values
+            live in <code>tokens/tokens.json</code>, the single source of
+            truth in DTCG format. Running <code>npm run tokens:build</code>{' '}
+            regenerates <code>dist/tokens.css</code>; never hand-edit the
+            generated sheet. Components consume semantic tokens only — paper,
+            ink, accent, the two supports, and the status roles — so a
+            value change in one place restyles the whole kit, in light and
+            dark alike.
+          </p>
+          <p class="ds-type-body ds-measure-prose">
+            After any token change, run <code>npm run contrast</code> to
+            confirm every colour pair still passes AA in both modes, resting
+            and hover. The check is part of shipping a token change, not an
+            optional extra.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section ds-section--compact" aria-labelledby="guide-voice-heading">
+      <div class="ds-container">
+        <div class="ds-stack">
+          <h2 id="guide-voice-heading" class="ds-type-h2">Two voices, one wrapper</h2>
+          <p class="ds-type-body ds-measure-prose">
+            Punch is the default voice: ink borders and a hard offset shadow
+            on buttons, cards, badges, and the other framed components.
+            Wrap a calm or dense region in <code>data-voice="quiet"</code>{' '}
+            and those same components drop to hairline borders and a soft
+            shadow — no markup change, no second component set. Fields,
+            tables, overlays, and navigation stay hairline in both voices,
+            and toast plus the skip link stay punch always, because they
+            are alerting surfaces rather than reading surfaces.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section ds-section--compact" aria-labelledby="guide-files-heading">
+      <div class="ds-container">
+        <div class="ds-stack">
+          <h2 id="guide-files-heading" class="ds-type-h2">Starter files at a glance</h2>
+          <Table
+            caption="What each starter file is for"
+            columns={[
+              { key: 'file', label: 'File' },
+              { key: 'purpose', label: 'Purpose' },
+            ]}
+            rows={[
+              { file: 'tokens/tokens.json', purpose: 'Token source of truth; edit here, then rebuild.' },
+              { file: 'src/styles/theme.css', purpose: 'Global theme entry: token mappings, type roles, layout primitives, quiet block.' },
+              { file: 'src/components/ui/', purpose: 'Shipped primitives with documented props at the top of each file.' },
+              { file: 'src/layouts/Base.astro', purpose: 'Page shell: theme import, skip link, and the slot every page fills.' },
+              { file: 'src/pages/', purpose: 'The three starter routes; add new pages beside them.' },
+              { file: 'AGENT_PLAYBOOK.md', purpose: 'Operating guide for agents: workflow, chooser, hard rules, done checklist.' },
+            ]}
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section ds-section--compact" aria-labelledby="guide-questions-heading">
+      <div class="ds-container">
+        <div class="ds-stack">
+          <h2 id="guide-questions-heading" class="ds-type-h2">Questions</h2>
+          <Accordion items={accordionItems}>
+            <div slot="tokens">
+              <p>
+                In <code>tokens/tokens.json</code>. It is the only file you
+                edit to change a colour, a type size, a radius, or a motion
+                duration. Run <code>npm run tokens:build</code> afterwards
+                so <code>dist/tokens.css</code> regenerates; the generated
+                sheet is committed with the starter and must never be
+                hand-edited.
+              </p>
+            </div>
+            <div slot="accent">
+              <p>
+                Move the accent ramp step in <code>tokens/tokens.json</code>:
+                the light and dark accent entries each point at one step of
+                the coral ramp. Pick the neighbouring step, rebuild, and run{' '}
+                <code>npm run contrast</code>. The periwinkle and mint
+                supports stay fixed, and no hue outside the trio is added.
+              </p>
+            </div>
+            <div slot="quiet">
+              <p>
+                When a region should feel calm or dense rather than framed:
+                a settings panel, a secondary note, a data-dense block. Wrap
+                the region in <code>data-voice="quiet"</code> and the framed
+                components inside it — button, card, badge, tabs, accordion,
+                menu trigger, pagination current page — drop their punch
+                frame. Keep one voice per region and never mix voices inside
+                a single card.
+              </p>
+            </div>
+            <div slot="pages">
+              <p>
+                In <code>src/pages/</code>, beside <code>index.astro</code>,{' '}
+                <code>guide.astro</code>, and <code>contact.astro</code>.
+                Copy one of those pages as the starting shape: Base, Header,
+                main with the skip target, one PageHeader, section and
+                container wrappers, Footer. Then add a nav item with{' '}
+                <code>current</code> set on the new route.
+              </p>
+            </div>
+          </Accordion>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer note="Trio + Punch starter">
+    <a href="/">Overview</a>
+    <a href="/contact">Contact</a>
+  </Footer>
+</Base>

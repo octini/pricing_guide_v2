@@ -1,0 +1,96 @@
+---
+// FeatureRows section recipe (editorial rows). Approved composition:
+// a split header (label left, title + lede right) followed by full-
+// width rows (label left, heading + body right) divided by hairlines —
+// never a card grid or a trio of equal cards. Static recipe composed
+// from existing tokens and type-role classes only; no icons, no cards,
+// no custom animation (reduced motion is inherited; this file adds
+// no motion of its own).
+export interface FeatureItem {
+  label: string;
+  title: string;
+  body: string;
+  detail?: string;
+}
+
+export interface Props {
+  id?: string;
+  label?: string;
+  title: string;
+  lede?: string;
+  items: FeatureItem[];
+}
+
+const { id, label, title, lede, items } = Astro.props;
+
+const uid = 'ds-features-' + Math.random().toString(36).slice(2, 8);
+const headingId = `${uid}-title`;
+---
+<section id={id} class="ds-section ds-features" data-recipe="feature-rows" aria-labelledby={headingId}>
+  <div class="ds-container">
+    <div class="ds-features__header">
+      {label && <p class="ds-type-body-sm ds-features__label">{label}</p>}
+      <div class="ds-features__intro">
+        <h2 id={headingId} class="ds-type-h2">{title}</h2>
+        {lede && <p class="ds-type-body ds-measure-prose">{lede}</p>}
+      </div>
+    </div>
+    <div class="ds-features__rows">
+      {items.map((item) => (
+        <div class="ds-features__row">
+          <p class="ds-type-body-sm ds-features__row-label">{item.label}</p>
+          <div class="ds-features__row-body">
+            <h3 class="ds-type-h3">{item.title}</h3>
+            <p class="ds-type-body ds-measure-prose">{item.body}</p>
+            {item.detail && <p class="ds-type-caption ds-features__detail">{item.detail}</p>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ds-features__header,
+  .ds-features__row {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ds-features__header p,
+  .ds-features__header h2,
+  .ds-features__row p,
+  .ds-features__row h3 {
+    margin: 0;
+  }
+  .ds-features__intro {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ds-features__label,
+  .ds-features__row-label {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ds-features__rows {
+    margin-top: 1rem;
+    border-bottom: var(--border-hairline) solid var(--border);
+  }
+  .ds-features__row {
+    border-top: var(--border-hairline) solid var(--border);
+    padding-block: 1.25rem;
+  }
+  .ds-features__row-body {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ds-features__detail {
+    color: var(--muted);
+  }
+  @media (min-width: 56rem) {
+    .ds-features__header,
+    .ds-features__row {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--layout-gutter);
+    }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+// Empty state pattern. Muted tray icon, display headline, helper body,
+// action slot for the next step.
+import Icon from '../ui/Icon.astro';
+
+export interface Props {
+  title?: string;
+  body?: string;
+  headingLevel?: 2 | 3 | 4;
+}
+
+const { title = 'Nothing here yet', body = 'Items you create will appear in this space.', headingLevel = 2 } = Astro.props;
+
+const Heading = ('h' + headingLevel) as 'h2' | 'h3' | 'h4';
+---
+<section class="ds-state" aria-label={title}>
+  <span class="ds-state__chip" aria-hidden="true"><Icon name="tray" size={24} /></span>
+  <Heading class="ds-state__title">{title}</Heading>
+  <p class="ds-state__body">{body}</p>
+  <div class="ds-state__actions"><slot /></div>
+</section>
+
+<style>
+  .ds-state {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    border: var(--border-hairline) dashed var(--border);
+    border-radius: var(--radius-slab);
+    background-color: var(--paper);
+  }
+  .ds-state__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--paper-raised);
+    color: var(--muted);
+  }
+  .ds-state__title { margin: 0.5rem 0 0; font-family: var(--font-display); font-size: var(--type-h3-size); font-weight: var(--type-h3-weight); line-height: var(--type-h3-leading); letter-spacing: var(--type-h3-tracking); color: var(--ink); }
+  .ds-state__body { margin: 0; max-width: var(--measure-lede); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-state__actions { margin-top: 0.75rem; display: inline-flex; gap: 0.5rem; }
+</style>

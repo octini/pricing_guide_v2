@@ -1,0 +1,316 @@
+---
+// Breadcrumbs pattern. Secondary nav for deep hierarchies: a hierarchy
+// path ending in the unlinked current page (aria-current="page"), as a
+// quiet chevron trail. Single line, never wraps; deep trails or narrow
+// widths collapse middle ancestors into an accessible ellipsis
+// disclosure (root, parent, and current stay visible). This file ships
+// a framework-free progressive-enhancement script scoped per root, so
+// multiple instances on one page work independently. Island contract
+// (framework renderer): <Breadcrumbs client:load ... />.
+import Icon from '../ui/Icon.astro';
+
+export interface CrumbItem {
+  label: string;
+  href: string;
+}
+
+export interface Props {
+  items: CrumbItem[];
+  current: string;
+  ariaLabel?: string;
+  maxVisible?: number;
+}
+
+const { items, current, ariaLabel = 'Breadcrumb', maxVisible = 4 } = Astro.props;
+
+const uid = 'ds-crumbs-' + Math.random().toString(36).slice(2, 8);
+---
+<nav class="ds-crumbs" aria-label={ariaLabel} data-ds-crumbs data-max-visible={maxVisible}>
+  <ol class="ds-crumbs__list">
+    {
+      items.length > 0 && (
+        <li class="ds-crumbs__item" data-crumb-item="0">
+          <a class="ds-crumbs__link" href={items[0].href}>{items[0].label}</a>
+          <span class="ds-crumbs__sep" aria-hidden="true"><Icon name="arrow-right" size={14} /></span>
+        </li>
+      )
+    }
+    {
+      items.length > 2 && (
+        <li class="ds-crumbs__overflow" data-crumbs-overflow hidden>
+          <button type="button" class="ds-crumbs__overflow-btn" aria-expanded="false" aria-controls={`${uid}-overflow`} aria-label="Show hidden breadcrumb levels" data-crumbs-overflow-btn>…</button>
+          <span class="ds-crumbs__sep" aria-hidden="true"><Icon name="arrow-right" size={14} /></span>
+          <div class="ds-crumbs__overflow-panel" id={`${uid}-overflow`} hidden data-crumbs-overflow-panel>
+            <p class="ds-crumbs__overflow-title">Hidden levels</p>
+            <ul class="ds-crumbs__overflow-list">
+              {items.slice(1, -1).map((item) => (<li><a class="ds-crumbs__link ds-crumbs__overflow-link" href={item.href}>{item.label}</a></li>))}
+            </ul>
+          </div>
+        </li>
+      )
+    }
+    {
+      items.slice(1).map((item, idx) => {
+        const i = idx + 1;
+        return (
+          <li class:list={['ds-crumbs__item', { 'ds-crumbs__item--middle': i > 0 && i < items.length - 1 }]} data-crumb-item={i}>
+            <a class="ds-crumbs__link" href={item.href}>{item.label}</a>
+            <span class="ds-crumbs__sep" aria-hidden="true"><Icon name="arrow-right" size={14} /></span>
+          </li>
+        );
+      })
+    }
+    <li class="ds-crumbs__item ds-crumbs__item--current">
+      <span class="ds-crumbs__current" aria-current="page">{current}</span>
+    </li>
+  </ol>
+</nav>
+
+<script>
+  document.querySelectorAll('[data-ds-crumbs]').forEach((root) => {
+    const list = root.querySelector('.ds-crumbs__list');
+    const overflowLi = root.querySelector('[data-crumbs-overflow]');
+    const btn = root.querySelector('[data-crumbs-overflow-btn]');
+    const panel = root.querySelector('[data-crumbs-overflow-panel]');
+    const middleItems = root.querySelectorAll('.ds-crumbs__item--middle');
+    const maxVisible = parseInt(root.getAttribute('data-max-visible') || '', 10) || 4;
+
+    function closePanel() {
+      if (panel) panel.hidden = true;
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function isOpen() {
+      return !!panel && !panel.hidden;
+    }
+
+    if (btn && panel) {
+      btn.addEventListener('click', () => {
+        if (panel.hidden) {
+          panel.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          closePanel();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (!isOpen()) return;
+      if (event.key === 'Escape') {
+        closePanel();
+        if (btn) btn.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!isOpen()) return;
+      if (!root.contains(event.target as Node)) {
+        closePanel();
+      }
+    });
+
+    function update() {
+      if (!list) return;
+      const middleCount = middleItems.length;
+      if (!overflowLi || middleCount === 0) {
+        root.classList.remove('is-collapsed');
+        if (overflowLi) overflowLi.hidden = true;
+        closePanel();
+        return;
+      }
+      root.classList.remove('is-collapsed');
+      overflowLi.hidden = true;
+      closePanel();
+      const total = root.querySelectorAll('[data-crumb-item]').length + 1;
+      const overflows = list.scrollWidth > list.clientWidth + 1;
+      const tooMany = total > maxVisible;
+      const shouldCollapse = middleCount > 0 && (tooMany || overflows);
+      if (shouldCollapse) {
+        root.classList.add('is-collapsed');
+        overflowLi.hidden = false;
+      } else {
+        root.classList.remove('is-collapsed');
+        overflowLi.hidden = true;
+        closePanel();
+      }
+    }
+
+    update();
+
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(() => {
+        update();
+      });
+      observer.observe(root);
+    } else {
+      window.addEventListener('resize', update);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(update);
+    }
+  });
+</script>
+
+<style>
+  .ds-crumbs {
+    position: relative;
+    min-width: 0;
+  }
+  .ds-crumbs__list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+  .ds-crumbs__item {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .ds-crumbs.is-collapsed .ds-crumbs__item {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .ds-crumbs.is-collapsed .ds-crumbs__item--middle {
+    display: none;
+  }
+  .ds-crumbs__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    padding: 0.25rem 0.375rem;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: var(--type-body-sm-size);
+    font-weight: 500;
+    line-height: var(--type-body-sm-leading);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    transition: color var(--motion-duration-fast) var(--motion-ease-out), background-color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-crumbs__link:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ds-crumbs__link:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-crumbs__current {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    padding: 0.25rem 0.375rem;
+    color: var(--accent-strong);
+    font-family: var(--font-body);
+    font-size: var(--type-body-sm-size);
+    font-weight: 700;
+    line-height: var(--type-body-sm-leading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .ds-crumbs__sep {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    color: var(--muted);
+    padding: 0 0.125rem;
+  }
+  .ds-crumbs__overflow {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .ds-crumbs__overflow[hidden] {
+    display: none;
+  }
+  .ds-crumbs__overflow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: var(--type-body-sm-size);
+    font-weight: 700;
+    line-height: var(--type-body-sm-leading);
+    cursor: pointer;
+    transition: color var(--motion-duration-fast) var(--motion-ease-out), background-color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-crumbs__overflow-btn:hover {
+    color: var(--accent-strong);
+    background-color: var(--accent-soft);
+  }
+  .ds-crumbs__overflow-btn:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-crumbs__overflow-btn[aria-expanded="true"] {
+    color: var(--accent-strong);
+    background-color: var(--accent-soft);
+  }
+  .ds-crumbs__overflow-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    z-index: 20;
+    min-width: 12rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.5rem;
+    background-color: var(--paper-raised);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ds-crumbs__overflow-panel[hidden] {
+    display: none;
+  }
+  .ds-crumbs__overflow-title {
+    margin: 0;
+    padding: 0.25rem 0.375rem;
+    font-size: var(--type-eyebrow-size);
+    font-weight: var(--type-eyebrow-weight);
+    line-height: var(--type-eyebrow-leading);
+    letter-spacing: var(--type-eyebrow-tracking);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ds-crumbs__overflow-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.125rem;
+  }
+  .ds-crumbs__overflow-link {
+    display: flex;
+    width: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-crumbs__link,
+    .ds-crumbs__overflow-btn {
+      transition: none;
+    }
+  }
+</style>

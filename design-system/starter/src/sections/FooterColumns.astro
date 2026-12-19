@@ -1,0 +1,128 @@
+---
+// FooterColumns section recipe (multi-column structural footer).
+// Approved composition: a quiet brand block plus 1–3 labelled link
+// columns and an optional bottom bar — it complements the existing
+// compact Footer pattern and never competes with CtaBand. Static
+// recipe composed from existing tokens and type-role classes only;
+// no coral fills, no custom animation (this file adds no motion).
+export interface FooterLink {
+  href: string;
+  label: string;
+}
+
+export interface FooterColumn {
+  title: string;
+  links: FooterLink[];
+}
+
+export interface Props {
+  id?: string;
+  brandLabel?: string;
+  blurb?: string;
+  columns: FooterColumn[];
+  note?: string;
+  bottomLinks?: FooterLink[];
+}
+
+const { id, brandLabel = 'Studio', blurb, columns, note, bottomLinks } = Astro.props;
+---
+<footer id={id} class="ds-footer-cols" data-recipe="footer-columns">
+  <div class="ds-container">
+    <div class="ds-footer-cols__grid">
+      <div class="ds-footer-cols__brand">
+        <p class="ds-type-body ds-footer-cols__brandlabel">{brandLabel}</p>
+        {blurb && <p class="ds-type-body-sm ds-footer-cols__blurb">{blurb}</p>}
+      </div>
+      {columns.map((column) => (
+        <nav class="ds-footer-cols__col" aria-label={column.title}>
+          <p class="ds-type-body-sm ds-footer-cols__coltitle">{column.title}</p>
+          <ul class="ds-footer-cols__links">
+            {column.links.map((link) => <li><a class="ds-type-body-sm ds-footer-cols__link" href={link.href}>{link.label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    {(note || (bottomLinks && bottomLinks.length)) && (
+      <div class="ds-footer-cols__bottom">
+        {note && <p class="ds-type-body-sm ds-footer-cols__note">{note}</p>}
+        {bottomLinks && bottomLinks.length > 0 && (
+          <ul class="ds-footer-cols__bottomlinks">
+            {bottomLinks.map((link) => <li><a class="ds-type-body-sm ds-footer-cols__link" href={link.href}>{link.label}</a></li>)}
+          </ul>
+        )}
+      </div>
+    )}
+  </div>
+</footer>
+
+<style>
+  .ds-footer-cols {
+    border-top: var(--border-hairline) solid var(--border);
+    background-color: var(--paper);
+    color: var(--ink);
+    padding-block: var(--layout-section-compact);
+  }
+  .ds-footer-cols__grid {
+    display: grid;
+    gap: var(--layout-gutter);
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  }
+  .ds-footer-cols__brandlabel {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .ds-footer-cols__blurb {
+    margin: 0;
+    color: var(--muted);
+    max-width: var(--measure-prose);
+  }
+  .ds-footer-cols__coltitle {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+  .ds-footer-cols__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ds-footer-cols__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .ds-footer-cols__link:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+  .ds-footer-cols__link:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-footer-cols__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    border-top: var(--border-hairline) solid var(--border);
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+  }
+  .ds-footer-cols__note {
+    margin: 0;
+    color: var(--muted);
+  }
+  .ds-footer-cols__bottomlinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

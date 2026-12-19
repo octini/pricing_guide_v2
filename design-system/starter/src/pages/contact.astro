@@ -1,0 +1,66 @@
+---
+// Starter contact route `/contact`. A plain labelled form composed
+// from the shipped field components inside a Card — no heading inside
+// the card, no custom controls.
+import Base from '../layouts/Base.astro';
+import Header from '../components/patterns/Header.astro';
+import Footer from '../components/patterns/Footer.astro';
+import PageHeader from '../components/patterns/PageHeader.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Input from '../components/ui/Input.astro';
+import Select from '../components/ui/Select.astro';
+import Textarea from '../components/ui/Textarea.astro';
+
+const navItems = [
+  { href: '/', label: 'Overview' },
+  { href: '/guide', label: 'Guide' },
+  { href: '/contact', label: 'Contact', current: true },
+];
+
+const topicOptions = [
+  { value: 'question', label: 'Question' },
+  { value: 'feedback', label: 'Feedback' },
+  { value: 'other', label: 'Other' },
+];
+---
+<Base title="Contact — Trio + Punch starter">
+  <Header brandLabel="Trio + Punch" brandHref="/" items={navItems} />
+  <main id="main-content" tabindex="-1">
+    <div class="ds-container">
+      <PageHeader
+        eyebrow="Contact"
+        title="Send a note."
+        lede="A plain form with labels, help text, and the right input types."
+      />
+    </div>
+
+    <section class="ds-section" aria-label="Contact form">
+      <div class="ds-container ds-container--form">
+        <Card as="div">
+          <form class="ds-stack" action="#" method="post">
+            <Input label="Name" name="name" autocomplete="name" required />
+            <Input label="Email address" name="email" type="email" autocomplete="email" required />
+            <Select label="Topic" name="topic" options={topicOptions} help="Pick the closest match." />
+            <Textarea label="Message" name="message" rows={5} required help="A couple of sentences is plenty." />
+            <Button type="submit">Send message</Button>
+            <p class="ds-type-body-sm starter-note">
+              This starter form posts to the current page. Point action at
+              your endpoint when you wire it up.
+            </p>
+          </form>
+        </Card>
+      </div>
+    </section>
+  </main>
+  <Footer note="Trio + Punch starter">
+    <a href="/">Overview</a>
+    <a href="/guide">Guide</a>
+  </Footer>
+</Base>
+
+<style>
+  .starter-note {
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,161 @@
+---
+// Sample data-list page template for a fictional Alder & Ash
+// Woodworking studio, served at route /templates/data-list and
+// synced to starter/src/pages/templates/data-list.astro. Copy this
+// file to your target route and replace the sample data, filters,
+// links, endpoints, and state handling before publishing; remove
+// the visible sample notice (data-template-note) once real content
+// is in place. The static sample uses existing components only,
+// with no custom page JS (Table sort, Tabs, and Menu keep their
+// built-in scripts), no external assets, and no new tokens, colors,
+// or fonts. Table rows are plain Record<string, string> values, so
+// there is no per-row action menu; page-level actions live in the
+// PageHeader. The sample state preview uses quiet Tabs — a real
+// app renders exactly one state from server or query state and
+// removes the tabs — and the filter form submits with GET to the
+// template route.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/patterns/Header.astro';
+import Footer from '../../components/patterns/Footer.astro';
+import PageHeader from '../../components/patterns/PageHeader.astro';
+import EmptyState from '../../components/patterns/EmptyState.astro';
+import ErrorState from '../../components/patterns/ErrorState.astro';
+import Button from '../../components/ui/Button.astro';
+import Input from '../../components/ui/Input.astro';
+import Select from '../../components/ui/Select.astro';
+import Table from '../../components/ui/Table.astro';
+import Pagination from '../../components/ui/Pagination.astro';
+import Tabs from '../../components/ui/Tabs.astro';
+import Menu from '../../components/ui/Menu.astro';
+
+const navItems = [
+  { href: '#request-list', label: 'Requests', current: true },
+  { href: '/templates/form', label: 'Request form' },
+];
+
+const statusOptions = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'new', label: 'New' },
+  { value: 'quoted', label: 'Quoted' },
+  { value: 'won', label: 'Won' },
+  { value: 'closed', label: 'Closed' },
+];
+
+const menuItems = [
+  { id: 'export-csv', label: 'Export CSV' },
+  { id: 'print-summary', label: 'Print summary' },
+  { id: 'archive-closed', label: 'Archive closed requests', separatorBefore: true },
+];
+
+const columns = [
+  { key: 'reference', label: 'Reference', sortable: true },
+  { key: 'client', label: 'Client' },
+  { key: 'service', label: 'Service' },
+  { key: 'estimate', label: 'Estimate (CAD)', sortable: true },
+  { key: 'status', label: 'Status' },
+  { key: 'due', label: 'Due', sortable: true },
+];
+
+const rows = [
+  { reference: 'AA-1042', client: 'Maple & Main Café', service: 'Built-in furniture', estimate: '4820', status: 'Quoted', due: '2026-12-18' },
+  { reference: 'AA-1041', client: 'Harbourview Dental', service: 'Repairs', estimate: '640', status: 'New', due: '2026-12-17' },
+  { reference: 'AA-1040', client: 'North End Bakery', service: 'Tables and seating', estimate: '2140', status: 'Quoted', due: '2026-12-22' },
+  { reference: 'AA-1039', client: 'Larkspur Press', service: 'Built-in furniture', estimate: '5600', status: 'Won', due: '2026-12-19' },
+  { reference: 'AA-1038', client: 'Kettle & Crumb', service: 'Tables and seating', estimate: '1850', status: 'New', due: '2026-12-16' },
+  { reference: 'AA-1037', client: 'Atkinson Dental', service: 'Repairs', estimate: '980', status: 'Closed', due: '2026-12-12' },
+];
+
+const stateTabs = [
+  { id: 'all', label: 'All requests' },
+  { id: 'loading', label: 'Loading' },
+  { id: 'empty', label: 'No results' },
+  { id: 'error', label: 'Error' },
+];
+
+const skeletonRows = [0, 1, 2, 3];
+---
+<Base title="Project requests — Alder & Ash Woodworking sample data-list template">
+  <Header brandLabel="Alder & Ash Woodworking" brandHref="#top" items={navItems} />
+  <main id="main-content" tabindex="-1" data-template="data-list">
+    <span id="top" aria-hidden="true"></span>
+    <section class="ds-section ds-section--compact ds-template-banner" aria-label="Template sample notice" data-template-note><div class="ds-container"><p class="ds-template-note ds-type-body-sm">Sample data-list template for a fictional studio (Alder &amp; Ash Woodworking). Replace sample data, filters, links, endpoints, and state handling before publishing; remove this notice once real content is in place.</p></div></section>
+    <div class="ds-container"><PageHeader eyebrow="Shop admin" title="Project requests" lede="Review new enquiries, estimates, and jobs on the bench."><Button slot="actions" href="/templates/form">New request</Button><Menu slot="actions" triggerLabel="More request actions" iconOnly items={menuItems} /></PageHeader></div>
+    <section id="request-list" class="ds-section ds-section--compact dl-section" aria-label="Project requests"><div class="ds-container"><div class="dl-layout" data-voice="quiet">
+      <div class="dl-toolbar">
+        <form class="dl-toolbar__form" role="search" aria-label="Filter requests" action="/templates/data-list" method="get">
+          <div class="dl-toolbar__field"><Input label="Search requests" name="q" type="search" placeholder="Reference or client" autocomplete="off" /></div>
+          <div class="dl-toolbar__field"><Select label="Status" name="status" options={statusOptions} value="all" /></div>
+          <div class="dl-toolbar__actions">
+            <Button type="submit">Apply filters</Button>
+            <Button variant="secondary" href="/templates/data-list">Clear filters</Button>
+          </div>
+        </form>
+      </div>
+      <Tabs ariaLabel="Sample result states" tabs={stateTabs}>
+        <div slot="all">
+          <div class="dl-results ds-stack">
+            <p class="ds-type-body-sm dl-summary">Showing 6 of 42 requests · Page 2 of 7</p>
+            <Table caption="Project requests" columns={columns} rows={rows} />
+            <Pagination currentPage={2} totalPages={7} hrefForPage={(page) => `/templates/data-list?page=${page}`} ariaLabel="Request list pagination" />
+          </div>
+        </div>
+        <div slot="loading">
+          <div class="dl-state dl-state--loading" role="status" aria-live="polite" aria-busy="true">
+            <p class="ds-type-body-sm dl-loading-label">Loading requests…</p>
+            <div class="dl-skeleton" aria-hidden="true">
+              {skeletonRows.map(() => (
+                <div class="dl-skeleton__row">
+                  <span class="dl-skeleton__bar dl-skeleton__bar--wide"></span>
+                  <span class="dl-skeleton__bar"></span>
+                  <span class="dl-skeleton__bar dl-skeleton__bar--short"></span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div slot="empty">
+          <EmptyState headingLevel={2} title="No requests match these filters" body="Try a different reference, client, or status. Clearing the filters will show all requests for Alder & Ash.">
+            <Button variant="secondary" href="/templates/data-list">Clear filters</Button>
+          </EmptyState>
+        </div>
+        <div slot="error">
+          <ErrorState headingLevel={2} title="We couldn’t load requests" body="Check your connection and try again. If the problem continues, contact the shop administrator.">
+            <Button variant="secondary" href="/templates/data-list">Try again</Button>
+          </ErrorState>
+        </div>
+      </Tabs>
+    </div></div></section>
+  </main>
+  <Footer note="Alder & Ash Woodworking sample data-list template — replace sample data, filters, links, endpoints, and state handling before publishing."><a href="/templates/form">Request form</a><a href="#top">Back to top</a></Footer>
+</Base>
+
+<style>
+  .ds-template-note { margin: 0; padding: 0.75rem 1rem; border: var(--border-hairline) dashed var(--border); border-radius: var(--radius-card); background-color: var(--paper-raised); color: var(--muted); max-width: var(--measure-prose); }
+  .dl-section { padding-top: 1rem; }
+  .dl-layout { display: grid; gap: 1rem; }
+  .dl-toolbar { padding: 1rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); background-color: var(--paper-raised); }
+  .dl-toolbar__form { display: grid; gap: 0.75rem; align-items: end; }
+  .dl-toolbar__field { min-width: 0; }
+  .dl-toolbar__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  @media (min-width: 40rem) {
+    .dl-toolbar__form { grid-template-columns: minmax(0, 1fr) minmax(10rem, 12rem); }
+    .dl-toolbar__actions { grid-column: 1 / -1; }
+  }
+  @media (min-width: 56rem) {
+    .dl-toolbar__form { grid-template-columns: minmax(0, 1fr) minmax(10rem, 12rem) auto; }
+    .dl-toolbar__actions { grid-column: auto; }
+  }
+  .dl-results { min-width: 0; }
+  .dl-summary { margin: 0; color: var(--muted); }
+  .dl-state { padding: 1rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); background-color: var(--paper); }
+  .dl-loading-label { margin: 0 0 0.75rem; color: var(--muted); }
+  .dl-skeleton { display: grid; gap: 0.75rem; }
+  .dl-skeleton__row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.6fr); gap: 0.75rem; }
+  .dl-skeleton__bar { display: block; height: 0.75rem; border-radius: var(--radius-pill); border: var(--border-hairline) solid var(--border); background-color: var(--paper-raised); }
+  .dl-skeleton__bar--wide { width: 85%; }
+  .dl-skeleton__bar--short { width: 60%; }
+  :global(table.ds-table td[data-key="estimate"]) { text-align: right; font-variant-numeric: tabular-nums; }
+  :global(table.ds-table th[data-key="estimate"]) { text-align: right; }
+  :global(table.ds-table th[data-key="estimate"] .ds-table__sort) { width: 100%; justify-content: flex-end; }
+  :global(table.ds-table td[data-key="due"]) { font-variant-numeric: tabular-nums; }
+</style>

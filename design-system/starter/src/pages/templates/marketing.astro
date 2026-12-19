@@ -1,0 +1,188 @@
+---
+// Marketing landing page template. Copy this file into a project route
+// and replace the fictional Harborline Bicycle Works sample copy,
+// prices, quote, FAQ answers, links, and form action before
+// publishing; remove the sample notice once real content is in place.
+// Uses only the system shell, section recipes, components, and
+// semantic tokens; no custom JS, no external assets.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/patterns/Header.astro';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Accordion from '../../components/ui/Accordion.astro';
+import HeroSplit from '../../sections/HeroSplit.astro';
+import FeatureRows from '../../sections/FeatureRows.astro';
+import QuoteSection from '../../sections/QuoteSection.astro';
+import PricingPlans from '../../sections/PricingPlans.astro';
+import FaqSection from '../../sections/FaqSection.astro';
+import FormCta from '../../sections/FormCta.astro';
+import FooterColumns from '../../sections/FooterColumns.astro';
+
+const navItems = [
+  { href: '#services', label: 'Services' },
+  { href: '#pricing', label: 'Pricing' },
+  { href: '#faq', label: 'FAQ' },
+];
+
+const faqItems = [
+  { id: 'dropoff', title: 'When can I drop off my bike?' },
+  { id: 'turnaround', title: 'How long do repairs take?' },
+  { id: 'parts', title: 'Do you stock parts?' },
+  { id: 'ebikes', title: 'Do you work on e-bikes?' },
+  { id: 'payment', title: 'How do I pay?' },
+];
+---
+<Base title="Harborline Bicycle Works — sample landing template">
+  <Header brandLabel="Harborline" brandHref="#top" items={navItems}>
+    <Button slot="actions" size="sm" href="#request">Request a time</Button>
+  </Header>
+  <main id="main-content" tabindex="-1" data-template="marketing">
+    <section class="ds-section ds-section--compact ds-template-banner" aria-label="Template sample notice" data-template-note>
+      <div class="ds-container">
+        <p class="ds-template-note ds-type-body-sm">Sample landing page template for a fictional shop (Harborline Bicycle Works). Replace copy, prices, quote, FAQ answers, links, and form action before publishing; remove this notice once real content is in place.</p>
+      </div>
+    </section>
+
+    <HeroSplit
+      id="top"
+      eyebrow="Harborline Bicycle Works · sample template"
+      title="Keep your bike on the road, not in the queue."
+      lede="A neighborhood repair shop on Barrington Street for tune-ups, wheel building, and the flat you got on the way home."
+      primaryLabel="Request a time"
+      primaryHref="#request"
+      secondaryLabel="See service prices"
+      secondaryHref="#pricing"
+      facts={['Mon–Fri 8–6', 'Sat 9–3', 'Sample template — fictional shop']}
+      headingLevel={1}
+    >
+      <div slot="visual" data-slot="hero-visual">
+        <div data-voice="quiet">
+          <Card eyebrow="Service menu" title="Common repairs" headingLevel={2}>
+            <div class="ds-template-menu ds-stack">
+              <ul class="ds-template-menu__list">
+                <li><span>Flat fix</span><strong>from $20</strong></li>
+                <li><span>Tune-up</span><strong>$70</strong></li>
+                <li><span>Wheel build</span><strong>from $120</strong></li>
+                <li><span>Winter storage</span><strong>$90</strong></li>
+              </ul>
+              <p class="ds-type-caption ds-template-menu__note">Most repairs ready in 1–2 days. Sample prices.</p>
+              <div class="ds-template-menu__badges">
+                <Badge variant="neutral">Sample prices</Badge>
+                <Badge variant="outline">Walk-ins welcome</Badge>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </HeroSplit>
+
+    <FeatureRows
+      id="services"
+      label="What we do"
+      title="Repairs, without the runaround."
+      lede="Sample copy for a fictional repair shop. Replace each row with the work you actually do."
+      items={[
+        { label: 'Tune-ups', title: 'A tune-up that checks the whole bike.', body: 'We adjust the gears and brakes, true the wheels, check the chain and tires, and tell you plainly what needs fixing now and what can wait.', detail: 'Sample detail: most tune-ups are ready in one day.' },
+        { label: 'Wheel building', title: 'Hand-built wheels that stay true.', body: 'New rims, spokes, and hubs built to your riding style and re-trued after a week of use, with a written spec of every part we used.', detail: 'Sample detail: wheel builds usually take two to three days.' },
+        { label: 'Winter storage', title: 'A dry shelf and a spring check.', body: 'Leave your bike with us from November to March; we store it indoors, clean the drivetrain, and check it over before you ride again.', detail: 'Sample detail: storage is $90 for the season.' },
+      ]}
+    />
+
+    <QuoteSection
+      id="quote"
+      label="From a customer"
+      quote="I dropped off a commuter bike with a bent derailleur hanger and picked it up the next afternoon, shifting better than when I bought it."
+      name="Sample testimonial"
+      role="Replace with a real quote and attribution before publishing"
+    />
+
+    <PricingPlans
+      id="pricing"
+      label="Sample service prices"
+      title="Simple repair packages."
+      lede="Three sample packages; replace with the services and prices your shop offers."
+      plans={[
+        { name: 'Tune-up', price: '$70', period: 'flat fee', description: 'A full safety and shifting check for a bike that already rides well.', features: ['Gears and brakes adjusted', 'Wheels trued', 'Chain and tires checked', 'Written note on anything that needs attention'], ctaLabel: 'Book a tune-up', ctaHref: '#request' },
+        { name: 'Season care', price: '$180', period: 'one time', description: 'A tune-up now plus a spring check after winter riding.', features: ['Everything in the tune-up', 'Spring inspection and re-adjustment', 'Drivetrain clean', 'Priority drop-off'], ctaLabel: 'Book season care', ctaHref: '#request', recommended: true },
+        { name: 'Full overhaul', price: '$320', period: 'one time', description: 'For a bike that has been sitting or ridden hard — taken apart and rebuilt.', features: ['Full strip and rebuild', 'Bearings cleaned and re-greased', 'Cables and housing replaced', 'Written spec of every part'], ctaLabel: 'Book an overhaul', ctaHref: '#request' },
+      ]}
+      note="Sample prices for a fictional shop. Replace with real services, prices, and terms before publishing."
+    />
+
+    <FaqSection id="faq" label="Questions" title="Before you drop off." lede="Five sample questions; replace with what customers really ask.">
+      <Accordion items={faqItems} headingLevel={3}>
+        <div slot="dropoff"><p>We take drop-offs Monday to Friday 8–6 and Saturday 9–3. Bring a note of what needs attention so we can confirm the work before you leave. (Sample answer — replace with your policy.)</p></div>
+        <div slot="turnaround"><p>Most flat fixes are same-day, and tune-ups are usually ready in one day. Wheel builds and full overhauls take two to three days, and we will email you when the bike is ready. (Sample answer.)</p></div>
+        <div slot="parts"><p>We stock tubes, cables, brake pads, and common tires. For unusual parts we will confirm the price and lead time before ordering. (Sample answer.)</p></div>
+        <div slot="ebikes"><p>We service e-bikes from major brands for brakes, drivetrains, and wheels. We do not repair batteries or motors in-house; we will tell you if a fault is outside what we can safely handle. (Sample answer.)</p></div>
+        <div slot="payment"><p>Pay in the shop by card or cash when the repair is done. We do not take payment details through the website. (Sample answer.)</p></div>
+      </Accordion>
+    </FaqSection>
+
+    <FormCta
+      id="request"
+      label="Request a time"
+      title="Tell us what the bike needs."
+      lede="Send the details and we will confirm a drop-off time by email."
+      submitLabel="Send request"
+      action="#"
+      note="Sample form — this template has no endpoint. Point action at your endpoint to receive requests."
+    />
+  </main>
+
+  <FooterColumns
+    brandLabel="Harborline Bicycle Works"
+    blurb="Sample landing page template — replace this copy with your own business."
+    columns={[
+      { title: 'Shop', links: [{ href: '#services', label: 'Services' }, { href: '#pricing', label: 'Pricing' }, { href: '#faq', label: 'FAQ' }] },
+      { title: 'Visit', links: [{ href: '#request', label: 'Request a time' }, { href: '#top', label: 'Back to top' }] },
+    ]}
+    note="Sample template content for a fictional bike shop — replace copy, prices, quote, and links before publishing."
+    bottomLinks={[{ href: '#top', label: 'Back to top' }]}
+  />
+</Base>
+
+<style>
+  .ds-template-note {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: var(--border-hairline) dashed var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--paper-raised);
+    color: var(--muted);
+    max-width: var(--measure-prose);
+  }
+  .ds-template-menu__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ds-template-menu__list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: var(--border-hairline) solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .ds-template-menu__list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .ds-template-menu__list strong {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-template-menu__note {
+    margin: 0;
+    color: var(--muted);
+  }
+  .ds-template-menu__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

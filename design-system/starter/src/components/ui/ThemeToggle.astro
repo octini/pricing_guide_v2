@@ -1,0 +1,115 @@
+---
+// ThemeToggle primitive. Three-state theme preference control: System
+// (default) follows `prefers-color-scheme` and listens for OS changes;
+// Light/Dark persist the explicit choice in localStorage key `ds-theme`;
+// selecting System removes the key so the OS governs again. Every storage
+// access is wrapped in try/catch (blocked storage still works for the
+// session), a storage event keeps other tabs in sync, and each change
+// emits a bubbling `ds:theme-change` CustomEvent with detail { mode,
+// theme } while updating <html> `.dark`, `data-theme-mode`, and the
+// `meta[name="color-scheme"]` content (`light dark` for System,
+// `light`/`dark` when explicit). Fixed quiet hairline segmented group in
+// both voices (never a punch component); root is role=group with
+// aria-label and the three options are real buttons with aria-pressed —
+// never role=switch, which cannot represent three states. Framework-free
+// progressive enhancement; no transitions/animations; no new tokens,
+// colors, or fonts. Relies on the Base pre-paint script for the
+// first-paint theme; this script keeps state in sync afterwards. Without
+// JavaScript the page falls back to light tokens and the control is inert.
+export interface Props {
+  label?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { label = 'Theme', class: className, ...rest } = Astro.props;
+---
+<div {...rest} class:list={['ds-theme-toggle', className]} role="group" aria-label={label} data-theme-toggle>
+  <button type="button" class="ds-theme-toggle__option" data-theme-option="system" aria-pressed="true">System</button>
+  <button type="button" class="ds-theme-toggle__option" data-theme-option="light" aria-pressed="false">Light</button>
+  <button type="button" class="ds-theme-toggle__option" data-theme-option="dark" aria-pressed="false">Dark</button>
+</div>
+
+<script>
+  if (document.documentElement.dataset.dsThemeToggleBound !== 'true') {
+    document.documentElement.dataset.dsThemeToggleBound = 'true';
+    const STORAGE_KEY = 'ds-theme';
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function readStored() {
+      try {
+        const value = window.localStorage.getItem(STORAGE_KEY);
+        return value === 'light' || value === 'dark' ? value : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function getMode() {
+      return document.documentElement.dataset.themeMode || readStored() || 'system';
+    }
+
+    function reflect() {
+      const mode = getMode();
+      document.querySelectorAll('[data-theme-toggle]').forEach((group) => {
+        group.querySelectorAll('[data-theme-option]').forEach((button) => {
+          const active = button.getAttribute('data-theme-option') === mode;
+          button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      });
+    }
+
+    function applyMode(mode, persist) {
+      const normalized = mode === 'light' || mode === 'dark' ? mode : 'system';
+      if (persist) {
+        try {
+          if (normalized === 'system') window.localStorage.removeItem(STORAGE_KEY);
+          else window.localStorage.setItem(STORAGE_KEY, normalized);
+        } catch (error) {
+          /* storage blocked: keep the active mode for this session */
+        }
+      }
+      const resolved = normalized === 'system' ? (media.matches ? 'dark' : 'light') : normalized;
+      const root = document.documentElement;
+      root.dataset.themeMode = normalized;
+      root.classList.toggle('dark', resolved === 'dark');
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', normalized === 'system' ? 'light dark' : normalized);
+      reflect();
+      root.dispatchEvent(new CustomEvent('ds:theme-change', { bubbles: true, detail: { mode: normalized, theme: resolved } }));
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-theme-option]') : null;
+      if (!(target instanceof HTMLElement)) return;
+      const group = target.closest('[data-theme-toggle]');
+      if (!group) return;
+      const mode = target.getAttribute('data-theme-option');
+      if (mode) applyMode(mode, true);
+    });
+
+    media.addEventListener('change', () => {
+      if (getMode() !== 'system') return;
+      const resolved = media.matches ? 'dark' : 'light';
+      const root = document.documentElement;
+      root.classList.toggle('dark', resolved === 'dark');
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', 'light dark');
+      root.dispatchEvent(new CustomEvent('ds:theme-change', { bubbles: true, detail: { mode: 'system', theme: resolved } }));
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY) applyMode(readStored() || 'system', false);
+    });
+
+    reflect();
+  }
+</script>
+
+<style>
+  .ds-theme-toggle { display: inline-flex; align-items: center; gap: 0.125rem; padding: 0.1875rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-pill); background-color: var(--paper-raised); }
+  .ds-theme-toggle__option { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 0.75rem; border: 0; border-radius: var(--radius-pill); background-color: transparent; color: var(--muted); font-family: var(--font-body); font-size: var(--type-body-sm-size); font-weight: 600; line-height: var(--type-body-sm-leading); letter-spacing: var(--type-body-sm-tracking); cursor: pointer; }
+  .ds-theme-toggle__option[aria-pressed="true"] { background-color: var(--accent-soft); color: var(--accent-strong); }
+  .ds-theme-toggle__option[aria-pressed="false"]:hover { background-color: var(--paper); color: var(--ink); }
+  .ds-theme-toggle__option:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+</style>

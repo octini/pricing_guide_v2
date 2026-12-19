@@ -37,13 +37,14 @@ const { items, ariaLabel = 'Primary' } = Astro.props;
     display: inline-block;
     padding: 0.5rem 0.75rem;
     border-radius: var(--radius-sm);
-    font-size: 0.875rem;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
     font-weight: 600;
     color: var(--muted);
     text-decoration: none;
     border-bottom: 2px solid transparent;
-    transition: color var(--motion-duration) var(--motion-ease),
-      background-color var(--motion-duration) var(--motion-ease);
+    transition: color var(--motion-duration-fast) var(--motion-ease-out),
+      background-color var(--motion-duration-fast) var(--motion-ease-out);
   }
   .ds-nav__link:hover { color: var(--ink); background-color: var(--paper-raised); }
   .ds-nav__link:active { color: var(--accent-strong); }

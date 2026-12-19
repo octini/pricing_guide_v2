@@ -1,0 +1,59 @@
+---
+// Sample 404/error recovery page template for a fictional Alder & Ash
+// Woodworking studio, served at route /templates/404 and synced to
+// starter/src/pages/templates/404.astro. Copy this file to your target
+// 404 route (for a site 404 use src/pages/404.astro and adjust the
+// relative import depth ../../ to ../) and replace the sample copy,
+// links, and metadata before publishing; remove the visible sample
+// notice (data-template-note) once real content is in place. Built
+// from Base/Header/Footer/ErrorState + Button only; one h1 via
+// ErrorState headingLevel 1; static page so live stays false (no
+// role=alert); no custom JS, external assets, or new tokens, colors,
+// or fonts; the quiet wrapper keeps the recovery region calm.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/patterns/Header.astro';
+import Footer from '../../components/patterns/Footer.astro';
+import ErrorState from '../../components/patterns/ErrorState.astro';
+import Button from '../../components/ui/Button.astro';
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/templates/form', label: 'Request form' },
+  { href: '/templates/data-list', label: 'Project requests' },
+];
+---
+<Base title="Page not found — Alder & Ash Woodworking sample 404 template">
+  <Header brandLabel="Alder & Ash Woodworking" brandHref="#top" items={navItems} />
+  <main id="main-content" tabindex="-1" data-template="404">
+    <span id="top" aria-hidden="true"></span>
+    <section class="ds-section ds-section--compact ds-template-banner" aria-label="Template sample notice" data-template-note><div class="ds-container"><p class="ds-template-note ds-type-body-sm">Sample 404 page template for a fictional studio (Alder &amp; Ash Woodworking). Replace copy, links, and metadata before publishing; remove this notice once real content is in place.</p></div></section>
+    <section class="ds-section error-page" aria-label="Requested page not found"><div class="ds-container ds-container--narrow"><div class="error-shell" data-voice="quiet">
+      <ErrorState headingLevel={1} title="Page not found" body="The page you asked for is not here. The address may have a typo, or the page may have moved. Go back to the home page, send a quote request, or check the project list.">
+        <Button href="/">Go to the homepage</Button>
+        <Button variant="secondary" href="/templates/form">Request a quote</Button>
+      </ErrorState>
+      <nav class="error-recovery" aria-label="Recovery links">
+        <p class="ds-type-body-sm error-recovery__label">Or try one of these pages</p>
+        <ul class="error-recovery__list">
+          <li><a href="/templates/data-list">Project requests</a></li>
+          <li><a href="mailto:hello@alderandash.example">Email Alder &amp; Ash</a></li>
+        </ul>
+      </nav>
+      <p class="ds-type-caption error-code">Error 404</p>
+    </div></div></section>
+  </main>
+  <Footer note="Alder & Ash Woodworking sample 404 template — replace copy, links, and metadata before publishing."><a href="/templates/form">Request form</a><a href="#top">Back to top</a></Footer>
+</Base>
+
+<style>
+  .ds-template-note { margin: 0; padding: 0.75rem 1rem; border: var(--border-hairline) dashed var(--border); border-radius: var(--radius-card); background-color: var(--paper-raised); color: var(--muted); max-width: var(--measure-prose); }
+  .error-page { padding-top: 1rem; }
+  .error-shell { display: grid; justify-items: center; gap: 1rem; }
+  .error-recovery { display: grid; justify-items: center; gap: 0.25rem; }
+  .error-recovery__label { margin: 0; color: var(--muted); }
+  .error-recovery__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .error-recovery__list a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.15em; }
+  .error-recovery__list a:hover { text-decoration-thickness: 2px; }
+  .error-recovery__list a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .error-code { margin: 0; color: var(--muted); }
+</style>

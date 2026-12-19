@@ -1,0 +1,119 @@
+---
+// Alert / Banner: persistent inline alert distinct from transient
+// Toast, full-page/region ErrorState, and form validation error
+// summary; four semantic tones info/success/warning/error with
+// tinted status icon chip + visible title/body words (never
+// color-only); punch paper frame default (2px ink border,
+// radius-punch, 3px hard shadow) and quiet wrapper override in
+// theme.css (hairline, radius-card, no shadow); unique title id
+// aria-labelledby; headingLevel 2/3/4 default 3; optional body
+// string and named actions slot; optional dismissible renders
+// 44px icon-only button aria-label Dismiss alert (default
+// dismissLabel) with inline script hiding alert, dispatching
+// bubbling ds:alert-dismiss CustomEvent, moving focus to next
+// focusable or main fallback when focus was inside; no
+// auto-dismiss/timers; opt-in role prop only (status | alert);
+// no role=alert default; static persistent alerts omit role and
+// rely on labelled section; dynamic info/success use
+// role="status", dynamic error/urgent warning use role="alert";
+// no transitions/animations; no new tokens/colors/fonts;
+// no external assets.
+import Icon from './Icon.astro';
+
+export interface Props {
+  tone?: 'info' | 'success' | 'warning' | 'error';
+  title: string;
+  headingLevel?: 2 | 3 | 4;
+  body?: string;
+  role?: 'status' | 'alert';
+  dismissible?: boolean;
+  dismissLabel?: string;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  tone = 'info',
+  title,
+  headingLevel = 3,
+  body,
+  role,
+  dismissible = false,
+  dismissLabel = 'Dismiss alert',
+  id,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const alertId = id ?? `ds-alert-${Math.random().toString(36).slice(2, 8)}`;
+const titleId = `${alertId}-title`;
+const Heading = ('h' + headingLevel) as 'h2' | 'h3' | 'h4';
+const chipIcon: 'info' | 'check' | 'warning' =
+  tone === 'success' ? 'check' : tone === 'info' ? 'info' : 'warning';
+---
+<section {...rest} class:list={['ds-alert', `ds-alert--${tone}`, className]} id={alertId} aria-labelledby={titleId} role={role} data-alert>
+  <span class="ds-alert__chip" aria-hidden="true"><Icon name={chipIcon} size={18} /></span>
+  <div class="ds-alert__content">
+    <Heading class="ds-alert__title" id={titleId}>{title}</Heading>
+    {body && <p class="ds-alert__body">{body}</p>}
+    {Astro.slots.has('actions') && (
+      <div class="ds-alert__actions"><slot name="actions" /></div>
+    )}
+  </div>
+  {dismissible && (
+    <button type="button" class="ds-alert__dismiss" aria-label={dismissLabel} data-alert-dismiss>
+      <Icon name="close" size={16} />
+    </button>
+  )}
+</section>
+
+<script>
+  document.querySelectorAll('[data-alert-dismiss]').forEach((button) => {
+    if (!(button instanceof HTMLElement) || button.dataset.alertDismissBound === 'true') return;
+    button.dataset.alertDismissBound = 'true';
+    button.addEventListener('click', () => {
+      const alert = button.closest('.ds-alert');
+      if (!(alert instanceof HTMLElement)) return;
+      const wasInside = alert.contains(document.activeElement);
+      const focusables = Array.from(
+        document.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      ).filter(
+        (el) => el instanceof HTMLElement && el !== button && !alert.contains(el) && el.offsetParent !== null,
+      );
+      alert.hidden = true;
+      alert.dispatchEvent(new CustomEvent('ds:alert-dismiss', { bubbles: true, detail: { id: alert.id } }));
+      if (wasInside) {
+        const next = focusables.find((el) => alert.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        if (next instanceof HTMLElement) next.focus();
+        else {
+          const main = document.getElementById('main-content');
+          if (main instanceof HTMLElement) main.focus();
+          else if (focusables.length > 0) {
+            const last = focusables[focusables.length - 1];
+            if (last instanceof HTMLElement) last.focus();
+          }
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  .ds-alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; padding: 1.25rem; background-color: var(--paper-raised); border: var(--border-punch) solid var(--ink); border-radius: var(--radius-punch); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); }
+  .ds-alert[hidden] { display: none; }
+  .ds-alert__chip { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; margin-top: 0.125rem; border-radius: var(--radius-pill); }
+  .ds-alert--info .ds-alert__chip { background-color: var(--status-info-soft); color: var(--accent-ink); }
+  .ds-alert--success .ds-alert__chip { background-color: var(--status-success-soft); color: var(--accent-ink); }
+  .ds-alert--warning .ds-alert__chip { background-color: var(--status-warning-soft); color: var(--status-warning-strong); }
+  .ds-alert--error .ds-alert__chip { background-color: var(--status-error-soft); color: var(--status-error-strong); }
+  .ds-alert__content { display: grid; gap: 0.25rem; min-width: 0; }
+  .ds-alert__title { margin: 0; font-family: var(--font-body); font-size: var(--type-body-sm-size); font-weight: 700; line-height: var(--type-body-sm-leading); letter-spacing: var(--type-body-sm-tracking); color: var(--ink); }
+  .ds-alert--warning .ds-alert__title { color: var(--status-warning-strong); }
+  .ds-alert--error .ds-alert__title { color: var(--status-error-strong); }
+  .ds-alert__body { margin: 0; font-family: var(--font-body); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); letter-spacing: var(--type-body-sm-tracking); color: var(--muted); }
+  .ds-alert__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .ds-alert__dismiss { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: -0.5rem -0.5rem 0 0; padding: 0; border: 0; border-radius: var(--radius-pill); background-color: transparent; color: var(--muted); cursor: pointer; }
+  .ds-alert__dismiss:hover { background-color: var(--paper); color: var(--ink); }
+  .ds-alert__dismiss:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+</style>

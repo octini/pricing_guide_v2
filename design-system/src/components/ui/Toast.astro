@@ -1,0 +1,268 @@
+---
+// Toast/Status component; singleton region rendered once per page;
+// paper punch toast + tinted status chip; persistent sr-only live
+// announcers (polite role=status for success/info; assertive
+// role=alert for errors only); routine success/info auto-dismiss
+// 5000ms pausable on hover/focus, errors persist until dismissed;
+// close button always; focus never moved into toast; framework-free
+// inline script listens for `ds:toast` CustomEvent; entry
+// slow/ease-out, exit slow/ease-in, reduced-motion instant; island
+// contract `<Toast client:load ... />`.
+import Icon from './Icon.astro';
+
+export interface Props {
+  ariaLabel?: string;
+}
+
+const { ariaLabel = 'Notifications' } = Astro.props;
+---
+<div class="ds-toasts" data-ds-toasts>
+  <div class="ds-toasts__stack" role="region" aria-label={ariaLabel} data-ds-toast-stack></div>
+  <div class="ds-toasts__live" role="status" aria-live="polite" aria-atomic="true" data-ds-toast-polite></div>
+  <div class="ds-toasts__live" role="alert" aria-atomic="true" data-ds-toast-alert></div>
+
+  <template data-ds-toast-template="success">
+    <div class="ds-toast ds-toast--success" data-ds-toast data-status="success">
+      <span class="ds-toast__chip" aria-hidden="true"><Icon name="check" size={18} /></span>
+      <div class="ds-toast__content">
+        <p class="ds-toast__title" data-ds-toast-title></p>
+        <p class="ds-toast__message" data-ds-toast-message></p>
+      </div>
+      <button type="button" class="ds-toast__close" aria-label="Dismiss notification" data-ds-toast-close><Icon name="close" size={16} /></button>
+    </div>
+  </template>
+
+  <template data-ds-toast-template="info">
+    <div class="ds-toast ds-toast--info" data-ds-toast data-status="info">
+      <span class="ds-toast__chip" aria-hidden="true"><Icon name="info" size={18} /></span>
+      <div class="ds-toast__content">
+        <p class="ds-toast__title" data-ds-toast-title></p>
+        <p class="ds-toast__message" data-ds-toast-message></p>
+      </div>
+      <button type="button" class="ds-toast__close" aria-label="Dismiss notification" data-ds-toast-close><Icon name="close" size={16} /></button>
+    </div>
+  </template>
+
+  <template data-ds-toast-template="error">
+    <div class="ds-toast ds-toast--error" data-ds-toast data-status="error">
+      <span class="ds-toast__chip" aria-hidden="true"><Icon name="warning" size={18} /></span>
+      <div class="ds-toast__content">
+        <p class="ds-toast__title" data-ds-toast-title></p>
+        <p class="ds-toast__message" data-ds-toast-message></p>
+        <span class="ds-toast__persist" data-ds-toast-persist>Stays until dismissed</span>
+      </div>
+      <button type="button" class="ds-toast__close" aria-label="Dismiss notification" data-ds-toast-close><Icon name="close" size={16} /></button>
+    </div>
+  </template>
+</div>
+
+<script>
+  const root = document.querySelector('[data-ds-toasts]');
+  if (root && root instanceof HTMLElement) {
+    if (root.dataset.dsToastBound !== 'true') {
+      root.dataset.dsToastBound = 'true';
+
+      const DEFAULT_DWELL_MS = 5000;
+      const stack = root.querySelector('[data-ds-toast-stack]');
+      const polite = root.querySelector('[data-ds-toast-polite]');
+      const alertRegion = root.querySelector('[data-ds-toast-alert]');
+      const templates = {
+        success: root.querySelector('[data-ds-toast-template="success"]'),
+        info: root.querySelector('[data-ds-toast-template="info"]'),
+        error: root.querySelector('[data-ds-toast-template="error"]'),
+      };
+
+      // Persistent announcers: clear-then-set so identical consecutive
+      // messages re-announce. Tokens guard delayed clears from removing
+      // a newer announcement.
+      const announcers = {
+        polite: { el: polite, token: 0, timer: null },
+        alert: { el: alertRegion, token: 0, timer: null },
+      };
+
+      function announce(status, title, message) {
+        const key = status === 'error' ? 'alert' : 'polite';
+        const announcer = announcers[key];
+        if (!announcer || !announcer.el) return null;
+        const text = message ? `${title}. ${message}` : title;
+        announcer.token += 1;
+        const token = announcer.token;
+        if (announcer.timer !== null) {
+          window.clearTimeout(announcer.timer);
+          announcer.timer = null;
+        }
+        announcer.el.textContent = '';
+        announcer.timer = window.setTimeout(() => {
+          announcer.timer = null;
+          if (announcer.token === token) announcer.el.textContent = text;
+        }, 50);
+        return { key, token };
+      }
+
+      function scheduleAnnouncerClear(handle) {
+        if (!handle) return;
+        window.setTimeout(() => {
+          const announcer = announcers[handle.key];
+          if (announcer && announcer.el && announcer.token === handle.token) {
+            announcer.el.textContent = '';
+          }
+        }, 400);
+      }
+
+      document.addEventListener('ds:toast', (event) => {
+        if (!stack) return;
+        const detail = event.detail || {};
+        const status = ['success', 'info', 'error'].includes(detail.status) ? detail.status : 'info';
+        const title =
+          typeof detail.title === 'string' && detail.title.trim() ? detail.title.trim() : 'Notification';
+        const message = typeof detail.message === 'string' ? detail.message.trim() : '';
+        const dwell =
+          typeof detail.duration === 'number' && isFinite(detail.duration)
+            ? Math.max(0, detail.duration)
+            : status === 'error'
+              ? 0
+              : DEFAULT_DWELL_MS;
+
+        const template = templates[status] || templates.info;
+        if (!template || !template.content) return;
+        const clone = template.content.cloneNode(true);
+        const toast = clone.querySelector('[data-ds-toast]');
+        if (!toast) return;
+
+        const titleEl = toast.querySelector('[data-ds-toast-title]');
+        const messageEl = toast.querySelector('[data-ds-toast-message]');
+        if (titleEl) titleEl.textContent = title;
+        if (messageEl) {
+          if (message) messageEl.textContent = message;
+          else messageEl.remove();
+        }
+
+        const lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+        let remaining = dwell;
+        let startedAt = 0;
+        let timerId = null;
+        let pausedHover = false;
+        let pausedFocus = false;
+        let dismissed = false;
+        let finished = false;
+        let safetyTimer = null;
+        let transitionHandler = null;
+
+        function pauseTimer() {
+          if (timerId !== null) {
+            remaining = Math.max(0, remaining - (Date.now() - startedAt));
+            window.clearTimeout(timerId);
+            timerId = null;
+          }
+        }
+
+        function resumeTimer() {
+          if (dismissed || dwell <= 0 || timerId !== null) return;
+          if (pausedHover || pausedFocus) return;
+          startedAt = Date.now();
+          timerId = window.setTimeout(() => dismiss('timeout'), remaining);
+        }
+
+        function syncPaused() {
+          if (pausedHover || pausedFocus) pauseTimer();
+          else resumeTimer();
+        }
+
+        const announcement = announce(status, title, message);
+
+        function finish() {
+          if (finished) return;
+          finished = true;
+          if (safetyTimer !== null) {
+            window.clearTimeout(safetyTimer);
+            safetyTimer = null;
+          }
+          if (transitionHandler) {
+            toast.removeEventListener('transitionend', transitionHandler);
+            transitionHandler = null;
+          }
+          toast.remove();
+          scheduleAnnouncerClear(announcement);
+        }
+
+        function dismiss() {
+          if (dismissed) return;
+          dismissed = true;
+          pauseTimer();
+          if (
+            toast.contains(document.activeElement) &&
+            lastFocus instanceof HTMLElement &&
+            lastFocus.isConnected
+          ) {
+            lastFocus.focus();
+          }
+          toast.classList.remove('ds-toast--visible');
+          toast.classList.add('ds-toast--closing');
+          const reduce =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) {
+            finish();
+          } else {
+            transitionHandler = (transitionEvent) => {
+              if (transitionEvent.propertyName === 'opacity' || transitionEvent.propertyName === 'transform') {
+                finish();
+              }
+            };
+            toast.addEventListener('transitionend', transitionHandler);
+            safetyTimer = window.setTimeout(finish, 350);
+          }
+        }
+
+        const closeButton = toast.querySelector('[data-ds-toast-close]');
+        if (closeButton) closeButton.addEventListener('click', () => dismiss('close'));
+
+        toast.addEventListener('pointerenter', () => {
+          pausedHover = true;
+          syncPaused();
+        });
+        toast.addEventListener('pointerleave', () => {
+          pausedHover = false;
+          syncPaused();
+        });
+        toast.addEventListener('focusin', () => {
+          pausedFocus = true;
+          syncPaused();
+        });
+        toast.addEventListener('focusout', (focusEvent) => {
+          if (!toast.contains(focusEvent.relatedTarget)) {
+            pausedFocus = false;
+            syncPaused();
+          }
+        });
+
+        stack.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('ds-toast--visible'));
+        if (dwell > 0) resumeTimer();
+      });
+    }
+  }
+</script>
+
+<style is:global>
+  .ds-toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: min(22rem, calc(100vw - 2rem)); pointer-events: none; }
+  .ds-toasts__stack { display: flex; flex-direction: column; gap: 0.75rem; }
+  .ds-toasts__live { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .ds-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.875rem 1rem; background-color: var(--paper-raised); color: var(--ink); border: var(--border-punch) solid var(--ink); border-radius: var(--radius-punch); box-shadow: 3px 3px 0 var(--ink); opacity: 0; transform: translateY(0.5rem); transition: opacity var(--motion-duration-slow) var(--motion-ease-out), transform var(--motion-duration-slow) var(--motion-ease-out); }
+  .ds-toast--visible { opacity: 1; transform: translateY(0); }
+  .ds-toast--closing { opacity: 0; transform: translateY(0.5rem); transition: opacity var(--motion-duration-slow) var(--motion-ease-in), transform var(--motion-duration-slow) var(--motion-ease-in); }
+  .ds-toast__chip { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: var(--radius-pill); }
+  .ds-toast--success .ds-toast__chip { background-color: var(--status-success-soft); color: var(--accent-ink); }
+  .ds-toast--info .ds-toast__chip { background-color: var(--status-info-soft); color: var(--accent-ink); }
+  .ds-toast--error .ds-toast__chip { background-color: var(--status-error-soft); color: var(--status-error-strong); }
+  .ds-toast__content { flex: 1; min-width: 0; display: grid; gap: 0.125rem; }
+  .ds-toast__title { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: var(--type-body-sm-size); font-weight: 700; line-height: var(--type-body-sm-leading); }
+  .ds-toast--error .ds-toast__title { color: var(--status-error-strong); }
+  .ds-toast__message { margin: 0; color: var(--muted); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-toast__persist { justify-self: start; margin-top: 0.25rem; padding: 0.125rem 0.5rem; border-radius: var(--radius-pill); background-color: var(--status-error-soft); color: var(--status-error-strong); font-size: var(--type-caption-size); font-weight: 600; line-height: var(--type-caption-leading); }
+  .ds-toast__close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: var(--radius-sm); background-color: transparent; color: var(--ink); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease-out), color var(--motion-duration-fast) var(--motion-ease-out); }
+  .ds-toast__close:hover { background-color: var(--accent-soft); color: var(--accent-strong); }
+  .ds-toast__close:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  @media (max-width: 40rem) { .ds-toasts { left: 1rem; right: 1rem; bottom: 1rem; width: auto; } }
+  @media (prefers-reduced-motion: reduce) { .ds-toast, .ds-toast--closing, .ds-toast__close { transition: none; } .ds-toast, .ds-toast--closing { transform: none; } }
+</style>

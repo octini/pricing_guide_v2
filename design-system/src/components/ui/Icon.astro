@@ -1,28 +1,137 @@
 ---
 // Phosphor icon wrapper (MIT).
 // SPDX-License-Identifier: MIT — icons © Phosphor Icons (phosphoricons.com).
-// Package: phosphor-astro 2.1.0. Bounded name set keeps the API string-based;
-// color inherits currentColor so icons always resolve through semantic tokens.
-import ArrowsDownUp from 'phosphor-astro/ArrowsDownUp.astro';
+// Package: phosphor-astro 2.1.0. Curated bounded set of 60 semantic
+// kebab-case names in six job groups (navigation, actions & controls,
+// content & media, connection & account, status & feedback, data &
+// commerce), imported explicitly as static imports plus a fixed map.
+// Color inherits `currentColor` through semantic tokens, so icons always
+// resolve through semantic tokens. Decorative by default
+// (`aria-hidden="true"`); with `label` renders `role="img"` with
+// `aria-label`. Single Regular weight; no dynamic imports, new tokens, or
+// external assets. See docs/icons.md.
+import ArrowClockwise from 'phosphor-astro/ArrowClockwise.astro';
+import ArrowDown from 'phosphor-astro/ArrowDown.astro';
+import ArrowLeft from 'phosphor-astro/ArrowLeft.astro';
 import ArrowRight from 'phosphor-astro/ArrowRight.astro';
+import ArrowSquareOut from 'phosphor-astro/ArrowSquareOut.astro';
+import ArrowUp from 'phosphor-astro/ArrowUp.astro';
+import ArrowsDownUp from 'phosphor-astro/ArrowsDownUp.astro';
+import Bell from 'phosphor-astro/Bell.astro';
+import CalendarBlank from 'phosphor-astro/CalendarBlank.astro';
 import CaretDown from 'phosphor-astro/CaretDown.astro';
+import CaretLeft from 'phosphor-astro/CaretLeft.astro';
+import CaretRight from 'phosphor-astro/CaretRight.astro';
 import CaretUp from 'phosphor-astro/CaretUp.astro';
+import ChartBar from 'phosphor-astro/ChartBar.astro';
 import Check from 'phosphor-astro/Check.astro';
+import CheckCircle from 'phosphor-astro/CheckCircle.astro';
+import Clock from 'phosphor-astro/Clock.astro';
+import Copy from 'phosphor-astro/Copy.astro';
+import CreditCard from 'phosphor-astro/CreditCard.astro';
+import DownloadSimple from 'phosphor-astro/DownloadSimple.astro';
+import DotsThree from 'phosphor-astro/DotsThree.astro';
+import DotsThreeVertical from 'phosphor-astro/DotsThreeVertical.astro';
 import EnvelopeSimple from 'phosphor-astro/EnvelopeSimple.astro';
+import Eye from 'phosphor-astro/Eye.astro';
+import EyeSlash from 'phosphor-astro/EyeSlash.astro';
+import FileText from 'phosphor-astro/FileText.astro';
+import Folder from 'phosphor-astro/Folder.astro';
+import FunnelSimple from 'phosphor-astro/FunnelSimple.astro';
+import GearSix from 'phosphor-astro/GearSix.astro';
+import Globe from 'phosphor-astro/Globe.astro';
 import House from 'phosphor-astro/House.astro';
+import Image from 'phosphor-astro/Image.astro';
 import Info from 'phosphor-astro/Info.astro';
+import LinkSimple from 'phosphor-astro/LinkSimple.astro';
+import List from 'phosphor-astro/List.astro';
 import LockKey from 'phosphor-astro/LockKey.astro';
 import MagnifyingGlass from 'phosphor-astro/MagnifyingGlass.astro';
+import MapPin from 'phosphor-astro/MapPin.astro';
+import Minus from 'phosphor-astro/Minus.astro';
+import Moon from 'phosphor-astro/Moon.astro';
+import Paperclip from 'phosphor-astro/Paperclip.astro';
+import PencilSimple from 'phosphor-astro/PencilSimple.astro';
+import Phone from 'phosphor-astro/Phone.astro';
+import Plus from 'phosphor-astro/Plus.astro';
+import Printer from 'phosphor-astro/Printer.astro';
+import Question from 'phosphor-astro/Question.astro';
+import ShareNetwork from 'phosphor-astro/ShareNetwork.astro';
+import ShoppingCart from 'phosphor-astro/ShoppingCart.astro';
 import SignIn from 'phosphor-astro/SignIn.astro';
+import SignOut from 'phosphor-astro/SignOut.astro';
+import Sun from 'phosphor-astro/Sun.astro';
+import Tag from 'phosphor-astro/Tag.astro';
+import Trash from 'phosphor-astro/Trash.astro';
 import Tray from 'phosphor-astro/Tray.astro';
+import UploadSimple from 'phosphor-astro/UploadSimple.astro';
 import UserCircle from 'phosphor-astro/UserCircle.astro';
+import Users from 'phosphor-astro/Users.astro';
 import WarningCircle from 'phosphor-astro/WarningCircle.astro';
 import X from 'phosphor-astro/X.astro';
+import XCircle from 'phosphor-astro/XCircle.astro';
 
 export type IconName =
-  | 'sort' | 'arrow-right' | 'caret-down' | 'caret-up' | 'check'
-  | 'envelope' | 'home' | 'info' | 'lock' | 'search'
-  | 'sign-in' | 'tray' | 'user' | 'warning' | 'close';
+  | 'home'
+  | 'menu'
+  | 'search'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'caret-left'
+  | 'caret-right'
+  | 'caret-down'
+  | 'caret-up'
+  | 'external-link'
+  | 'plus'
+  | 'minus'
+  | 'close'
+  | 'check'
+  | 'edit'
+  | 'trash'
+  | 'copy'
+  | 'download'
+  | 'upload'
+  | 'share'
+  | 'link'
+  | 'filter'
+  | 'settings'
+  | 'refresh'
+  | 'print'
+  | 'dots-three'
+  | 'dots-vertical'
+  | 'eye'
+  | 'eye-off'
+  | 'sun'
+  | 'moon'
+  | 'file'
+  | 'folder'
+  | 'image'
+  | 'paperclip'
+  | 'tag'
+  | 'tray'
+  | 'envelope'
+  | 'phone'
+  | 'map-pin'
+  | 'globe'
+  | 'bell'
+  | 'user'
+  | 'users'
+  | 'sign-in'
+  | 'sign-out'
+  | 'lock'
+  | 'info'
+  | 'warning'
+  | 'check-circle'
+  | 'x-circle'
+  | 'question'
+  | 'clock'
+  | 'calendar'
+  | 'sort'
+  | 'chart-bar'
+  | 'shopping-cart'
+  | 'credit-card';
 
 export interface Props {
   name: IconName;
@@ -33,21 +142,66 @@ export interface Props {
 const { name, size = 20, label } = Astro.props;
 
 const map: Record<IconName, any> = {
-  'sort': ArrowsDownUp,
+  'home': House,
+  'menu': List,
+  'search': MagnifyingGlass,
+  'arrow-left': ArrowLeft,
   'arrow-right': ArrowRight,
+  'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
+  'caret-left': CaretLeft,
+  'caret-right': CaretRight,
   'caret-down': CaretDown,
   'caret-up': CaretUp,
-  'check': Check,
-  'envelope': EnvelopeSimple,
-  'home': House,
-  'info': Info,
-  'lock': LockKey,
-  'search': MagnifyingGlass,
-  'sign-in': SignIn,
-  'tray': Tray,
-  'user': UserCircle,
-  'warning': WarningCircle,
+  'external-link': ArrowSquareOut,
+  'plus': Plus,
+  'minus': Minus,
   'close': X,
+  'check': Check,
+  'edit': PencilSimple,
+  'trash': Trash,
+  'copy': Copy,
+  'download': DownloadSimple,
+  'upload': UploadSimple,
+  'share': ShareNetwork,
+  'link': LinkSimple,
+  'filter': FunnelSimple,
+  'settings': GearSix,
+  'refresh': ArrowClockwise,
+  'print': Printer,
+  'dots-three': DotsThree,
+  'dots-vertical': DotsThreeVertical,
+  'eye': Eye,
+  'eye-off': EyeSlash,
+  'sun': Sun,
+  'moon': Moon,
+  'file': FileText,
+  'folder': Folder,
+  'image': Image,
+  'paperclip': Paperclip,
+  'tag': Tag,
+  'tray': Tray,
+  'envelope': EnvelopeSimple,
+  'phone': Phone,
+  'map-pin': MapPin,
+  'globe': Globe,
+  'bell': Bell,
+  'user': UserCircle,
+  'users': Users,
+  'sign-in': SignIn,
+  'sign-out': SignOut,
+  'lock': LockKey,
+  'info': Info,
+  'warning': WarningCircle,
+  'check-circle': CheckCircle,
+  'x-circle': XCircle,
+  'question': Question,
+  'clock': Clock,
+  'calendar': CalendarBlank,
+  'sort': ArrowsDownUp,
+  'chart-bar': ChartBar,
+  'shopping-cart': ShoppingCart,
+  'credit-card': CreditCard,
 };
 
 const Cmp = map[name];

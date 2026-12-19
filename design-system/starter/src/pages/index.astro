@@ -1,0 +1,135 @@
+---
+// Starter home route `/`. One PageHeader (the single h1), layout
+// primitives for structure, and the shipped Button/Card/Badge
+// components — semantic tokens only, no page-specific theme.
+import Base from '../layouts/Base.astro';
+import Header from '../components/patterns/Header.astro';
+import Footer from '../components/patterns/Footer.astro';
+import PageHeader from '../components/patterns/PageHeader.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Badge from '../components/ui/Badge.astro';
+
+const navItems = [
+  { href: '/', label: 'Overview', current: true },
+  { href: '/guide', label: 'Guide' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+<Base title="Starter — Trio + Punch">
+  <Header brandLabel="Trio + Punch" brandHref="/" items={navItems} />
+  <main id="main-content" tabindex="-1">
+    <div class="ds-container">
+      <PageHeader
+        eyebrow="Starter kit"
+        title="A small site that already follows the rules."
+        lede="Three pages, one token source, and the working components you need to start."
+      />
+    </div>
+
+    <section class="ds-section" aria-labelledby="starter-start-heading">
+      <div class="ds-container">
+        <div class="ds-grid">
+          <div class="ds:col-span-12 ds:md:col-span-8">
+            <div class="ds-stack">
+              <h2 id="starter-start-heading" class="ds-type-h2">Copy it out, then make it yours.</h2>
+              <p class="ds-type-body ds-measure-prose">
+                This starter is a working slice of the Trio + Punch design
+                system: the token pipeline, the global theme, the layout
+                primitives, and every shipped component and pattern, already
+                wired into three real pages. Run it as-is while you read the
+                guide, then replace the words, routes, and forms with your
+                own project content.
+              </p>
+              <p class="ds-type-body ds-measure-prose">
+                <Badge variant="accent">Punch by default</Badge>{' '}
+                Buttons, cards, and badges carry the ink border and hard
+                offset shadow. Sections that should feel calmer opt in with
+                one quiet wrapper instead of a second component set.
+              </p>
+              <div class="starter-actions">
+                <Button href="/guide">Read the guide</Button>
+                <Button variant="secondary" href="/contact">Send a note</Button>
+              </div>
+            </div>
+          </div>
+          <div class="ds:col-span-12 ds:md:col-span-4">
+            <div data-voice="quiet">
+              <Card title="A calm note">
+                <p class="ds-type-body-sm">
+                  Wrapped in the quiet voice, this card trades the punch
+                  frame for a hairline border and a soft shadow. Use the
+                  same move for dense or secondary regions of your own
+                  pages; the markup does not change.
+                </p>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section ds-section--compact" aria-labelledby="starter-box-heading">
+      <div class="ds-container">
+        <div class="ds-grid">
+          <div class="ds:col-span-12 ds:md:col-span-4">
+            <Card eyebrow="Tokens" title="One source, rebuilt on demand">
+              <p class="ds-type-body-sm">
+                Every colour, type role, size, and motion value lives in{' '}
+                <code>tokens/tokens.json</code>. Change a value there, run{' '}
+                <code>npm run tokens:build</code>, and the generated sheet and
+                every component follow. Nothing to hand-edit downstream.
+              </p>
+            </Card>
+          </div>
+          <div class="ds:col-span-12 ds:md:col-span-8">
+            <div class="ds-stack">
+              <h2 id="starter-box-heading" class="ds-type-h3">What you get in the box</h2>
+              <div class="ds-stack ds-stack--sm">
+                <h3 class="ds-type-h3">A shell that is already accessible</h3>
+                <p class="ds-type-body ds-measure-prose">
+                  Every page renders through the Base layout: the skip link
+                  is the first focusable element, the main landmark carries
+                  the skip target, and the header, page header, and footer
+                  patterns give each page landmarks and heading order
+                  without extra wiring.
+                </p>
+              </div>
+              <div class="ds-stack ds-stack--sm">
+                <h3 class="ds-type-h3">Components with documented props</h3>
+                <p class="ds-type-body ds-measure-prose">
+                  Buttons, fields, tables, accordions, overlays, and the
+                  rest ship as framework-free Astro components. Read the
+                  props at the top of the file you are about to use, then
+                  compose them; the playbook chooser maps each job to the
+                  right component.
+                </p>
+              </div>
+              <div class="ds-stack ds-stack--sm">
+                <h3 class="ds-type-h3">Docs that travel with the code</h3>
+                <p class="ds-type-body ds-measure-prose">
+                  The agent playbook, the design contract, and the
+                  principles, accessibility, and content voice pages are
+                  copied in alongside the components, so a new contributor —
+                  human or agent — can ground themselves before styling.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer note="Trio + Punch starter">
+    <a href="/guide">Guide</a>
+    <a href="/contact">Contact</a>
+  </Footer>
+</Base>
+
+<style>
+  .starter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

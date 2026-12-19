@@ -76,3 +76,12 @@ After 2b3: sr1 UI revamp (user will use "Impeccable" web-design skill suite) rem
 - The SAFE dance (02→05→05b→06→07→09→10→ mv candidate → git checkout -- output/ data/processed/) is standard regeneration; NEVER leave canonical output/pricing_guide.csv modified outside adoption.
 - Test suite: 373 passed at wave-1.5 adoption (316 at rrd adoption); full suite via `python3 -m pytest tests/ -q` (ignore `test_hospitality.py` SyntaxError for quick sanity).
 - Everything through f598b97 is pushed (canonical + baselines). After 2b3 dispatch, expect 2 new commits: HTML regen + HANDOFF/PROJECT_CONTEXT sync, plus output/pricing_guide.xlsx (same 11941 rows, timestamp freshened).
+
+
+## 2026-12-19 — Counter & Ledger cutover to canonical root site
+
+- Promoted the Counter & Ledger prototype to the canonical root site: `index.html`, `items-data.js`, `items-desc.js`, `app.js`, `site.css`, `tokens.css`, `fonts.css`, and `fonts/` (vendored Inter Variable + Bricolage Grotesque Variable woff2) now live at the repo root; the `prototype/` directory and `prototype_*` generator/tests were removed.
+- Canonical generator is now `scripts/11_generate_html.py` (`OUT = ROOT`, download links root-relative `output/pricing_guide.csv` / `output/pricing_guide.xlsx`, keeps the `translate_source` import with no import side effects). `app.js` warns to open `index.html` next to `items-data.js`.
+- Design-system v1.3.0 sync landed (`design-system/` at VERSION 1.3.0 via `scripts/sync_design_system_copy.py`); root `tokens.css` is verified against upstream DTCG tokens, and `scripts/vendor_prototype_fonts.py` now targets root `fonts/`.
+- Tests migrated to root paths: `tests/test_site_generation.py`, `tests/test_site_assets.py`, `tests/test_site_interactions.py` (+ `tests/site_interaction_checks.js`), `tests/test_site_a11y.py`, `tests/test_site_mobile390.py`, and `tests/test_design_system_tokens.py`. Full suite: **379 passed**. Root `index.html` regenerates via `test_site_generation`; screenshot proof at `.tgo/prototype-shots/canonical-desktop.png` (1440×1000, rows render, local fonts load).
+- Pipeline data untouched: `output/pricing_guide.csv` sha256 unchanged through the cutover (`613fa1d3…442d`).

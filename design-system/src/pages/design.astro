@@ -6,15 +6,32 @@ import Base from '../layouts/Base.astro';
 import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
 import Badge from '../components/ui/Badge.astro';
-import Icon from '../components/ui/Icon.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
 import Input from '../components/ui/Input.astro';
 import Textarea from '../components/ui/Textarea.astro';
 import Select from '../components/ui/Select.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import RadioGroup from '../components/ui/RadioGroup.astro';
+import Switch from '../components/ui/Switch.astro';
 import Nav from '../components/ui/Nav.astro';
-import Table from '../components/ui/Table.astro';
+import Table, { type Column } from '../components/ui/Table.astro';
+import Pagination from '../components/ui/Pagination.astro';
+import Toast from '../components/ui/Toast.astro';
+import Menu, { type MenuItem } from '../components/ui/Menu.astro';
 import Modal from '../components/ui/Modal.astro';
 import Tooltip from '../components/ui/Tooltip.astro';
+import ThemeToggle from '../components/ui/ThemeToggle.astro';
+import Tabs from '../components/ui/Tabs.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import Alert from '../components/ui/Alert.astro';
+import Spinner from '../components/ui/Spinner.astro';
+import Skeleton from '../components/ui/Skeleton.astro';
+import Progress from '../components/ui/Progress.astro';
+import Avatar from '../components/ui/Avatar.astro';
+import Divider from '../components/ui/Divider.astro';
+import Figure from '../components/ui/Figure.astro';
 import PageHeader from '../components/patterns/PageHeader.astro';
+import Breadcrumbs from '../components/patterns/Breadcrumbs.astro';
 import Header from '../components/patterns/Header.astro';
 import Footer from '../components/patterns/Footer.astro';
 import AuthForm from '../components/patterns/AuthForm.astro';
@@ -28,22 +45,52 @@ const navItems = [
   { href: '#lab-forms', label: 'Forms' },
   { href: '#lab-index', label: 'Index' },
 ];
+
+const iconGroups: { label: string; names: IconName[] }[] = [
+  { label: 'Navigation', names: ['home', 'menu', 'search', 'arrow-left', 'arrow-right', 'arrow-up', 'arrow-down', 'caret-left', 'caret-right', 'caret-down', 'caret-up', 'external-link'] },
+  { label: 'Actions & controls', names: ['plus', 'minus', 'close', 'check', 'edit', 'trash', 'copy', 'download', 'upload', 'share', 'link', 'filter', 'settings', 'refresh', 'print', 'dots-three', 'dots-vertical', 'eye', 'eye-off', 'sun', 'moon'] },
+  { label: 'Content & media', names: ['file', 'folder', 'image', 'paperclip', 'tag', 'tray'] },
+  { label: 'Connection & account', names: ['envelope', 'phone', 'map-pin', 'globe', 'bell', 'user', 'users', 'sign-in', 'sign-out', 'lock'] },
+  { label: 'Status & feedback', names: ['info', 'warning', 'check-circle', 'x-circle', 'question', 'clock', 'calendar'] },
+  { label: 'Data & commerce', names: ['sort', 'chart-bar', 'shopping-cart', 'credit-card'] },
+];
+const labTableColumns: Column[] = [
+  { key: 'reference', label: 'Reference', sortable: true },
+  { key: 'client', label: 'Client' },
+  { key: 'service', label: 'Service' },
+  { key: 'estimate', label: 'Estimate (CAD)', sortable: true, align: 'end', tabular: true },
+  { key: 'status', label: 'Status' },
+  { key: 'due', label: 'Due', sortable: true, tabular: true },
+];
+
+const labTableRows = [
+  { reference: 'AA-1042', client: 'Maple & Main Café', service: 'Built-in furniture', estimate: '4820', status: 'Quoted', due: '2026-12-18' },
+  { reference: 'AA-1041', client: 'Harbourview Dental', service: 'Repairs', estimate: '640', status: 'New', due: '2026-12-17' },
+  { reference: 'AA-1039', client: 'Larkspur Press', service: 'Built-in furniture', estimate: '5600', status: 'Won', due: '2026-12-19' },
+  { reference: 'AA-1038', client: 'Kettle & Crumb', service: 'Tables and seating', estimate: '1850', status: 'New', due: '2026-12-16' },
+];
+
+const labTableActions: MenuItem[] = [
+  { id: 'view-request', label: 'View request' },
+  { id: 'edit-estimate', label: 'Edit estimate' },
+  { id: 'archive-request', label: 'Archive request', danger: true, separatorBefore: true },
+];
 ---
-<Base title="Design lab — v1.1">
+<Base title="Design lab — v1.3">
   <Header brandLabel="Studio" brandHref="/design" items={navItems}>
     <span slot="actions"><Button size="sm" href="#lab-index">Index</Button></span>
   </Header>
 
-  <main class="ds-lab">
+  <main id="main-content" tabindex="-1" class="ds-lab">
     <PageHeader
-      eyebrow="Design system v1.1"
+      eyebrow="Design system v1.3"
       title="Component lab"
       lede="Every primitive and pattern with its variants in the portfolio trio, punch voice by default. Tab through to check focus rings; hover and press to check feedback."
     />
 
     <section class="ds-lab__section" id="lab-color" data-lab="color-trio">
       <h2>Color trio</h2>
-      <p class="ds-lab__note">Coral carries actions and emphasis; periwinkle and mint mark supporting fills. Every fill ships light + dark and passes AA with its ink (verified by <code>node scripts/contrast.mjs</code>).</p>
+      <p class="ds-lab__note">Coral carries actions and emphasis; periwinkle and mint mark supporting fills. Every fill ships light + dark and passes AA with its ink (verified by <code>node scripts/contrast.mjs</code>). The trio is brand/action only; semantic status roles (error, warning, success, info) carry meaning separately — see Status colors below.</p>
       <div class="ds-lab__row">
         <span class="ds-lab__chip ds-lab__chip--accent"><strong>Accent</strong> coral #ff708f</span>
         <span class="ds-lab__chip ds-lab__chip--s1"><strong>Support-1</strong> periwinkle #7894ed</span>
@@ -56,12 +103,31 @@ const navItems = [
       </div>
     </section>
 
+    <section class="ds-lab__section" id="lab-status" data-lab="status-color">
+      <h2>Status colors</h2>
+      <p class="ds-lab__note">Semantic status roles carry meaning only — never brand or decorative. The trio above is brand/action; status hues are semantic-only, so the coral amp knob never moves them. Always pair a status color with an icon + visible status word/title (never color alone, WCAG 1.4.1) and keep body text neutral ink/muted on paper. Alert/banner recipe: paper card + tinted chip with a status word. Error/danger is outline by default; solid <code>status-error</code> is final-confirmation only. Warning is not error. Success/info reuse the support soft tints as <code>status-success-soft</code> / <code>status-info-soft</code>. Every pair is checked AA by <code>contrast.mjs</code> in both modes.</p>
+      <div class="ds-lab__row">
+        <span class="ds-lab__chip ds-lab__chip--status-success"><strong>Success</strong> <code>status-success-soft</code></span>
+        <span class="ds-lab__chip ds-lab__chip--status-info"><strong>Info</strong> <code>status-info-soft</code></span>
+        <span class="ds-lab__chip ds-lab__chip--status-warning"><strong>Warning</strong> <code>status-warning-soft</code> / <code>status-warning-strong</code></span>
+        <span class="ds-lab__chip ds-lab__chip--status-error"><strong>Error</strong> <code>status-error-soft</code> / <code>status-error-strong</code></span>
+        <span class="ds-lab__chip ds-lab__chip--status-error-solid"><strong>Error solid</strong> <code>status-error</code></span>
+      </div>
+      <div class="ds-lab__row">
+        <span class="ds-lab__chip ds-lab__chip--status-error"><Icon name="warning" size={16} /> Error — check the details and try again.</span>
+        <span class="ds-lab__chip ds-lab__chip--status-success"><Icon name="check" size={16} /> Success — changes saved.</span>
+      </div>
+      <p class="ds-lab__note">Destructive actions start with the <code>danger</code> outline button below; <code>danger-solid</code> (solid <code>status-error</code>) appears only at the final confirmation step, never as the first destructive action.</p>
+    </section>
+
     <section class="ds-lab__section" id="lab-buttons" data-lab="buttons">
       <h2>Buttons</h2>
       <div class="ds-lab__row">
         <Button>Primary</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="outline">Outline</Button>
+        <Button variant="danger">Delete project</Button>
+        <Button variant="danger-solid">Delete project</Button>
         <Button href="#lab-buttons" icon="arrow-right">Link button</Button>
         <Button disabled>Disabled</Button>
       </div>
@@ -70,7 +136,7 @@ const navItems = [
         <Button size="md">Medium</Button>
         <Button size="lg" icon="sign-in">Large</Button>
       </div>
-      <p class="ds-lab__note">States: hover swaps to the strong fill with paper text and lifts 1px; active presses into the frame; focus-visible draws a 2px strong ring; disabled drops to 55% opacity.</p>
+      <p class="ds-lab__note">Danger default is the outline variant (<code>status-error-strong</code> on transparent, <code>status-error-soft</code> on hover); <code>danger-solid</code> (solid <code>status-error</code> fill, paper text) is reserved for the final confirmation step only. States: hover swaps to the strong fill with paper text and lifts 1px; active presses into the frame; focus-visible draws a 2px strong ring; disabled drops to 55% opacity.</p>
     </section>
 
     <section class="ds-lab__section" id="lab-badges" data-lab="badges">
@@ -91,6 +157,24 @@ const navItems = [
       <p class="ds-lab__note">Icons inherit currentColor (Phosphor, MIT). Tag usage is a Badge with a leading icon.</p>
     </section>
 
+    <section id="lab-icons" class="ds-lab__section" data-lab="icons">
+      <h2>Icons</h2>
+      <p class="ds-lab__note">60 curated Phosphor Regular icons in six groups, coloured only by <code>currentColor</code> through semantic tokens, default 20px. Decorative by default (<code>aria-hidden="true"</code> beside visible text); pass <code>label</code> for a standalone <code>role="img"</code> <code>aria-label</code>. Icon-only controls put the accessible name on the owning control (Button <code>ariaLabel</code>, Menu <code>triggerLabel</code>) with a <code>Tooltip</code> and 44px targets. See <code>docs/icons.md</code>.</p>
+      {iconGroups.map((group) => (
+        <div class="ds-lab__icon-group">
+          <h3>{group.label}</h3>
+          <ul class="ds-lab__icons">
+            {group.names.map((name) => (
+              <li class="ds-lab__icon" data-icon={name}>
+                <span class="ds-lab__icon-glyph"><Icon name={name} size={20} /></span>
+                <code>{name}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+
     <section class="ds-lab__section" id="lab-cards" data-lab="cards">
       <h2>Cards</h2>
       <div class="ds-lab__grid">
@@ -98,6 +182,16 @@ const navItems = [
         <Card title="Lift card" lift><p>Hover lifts this card via .ds-lift.</p></Card>
         <Card><p>Card without a title, for free-form content.</p></Card>
       </div>
+    </section>
+
+    <section class="ds-lab__section" id="lab-mobile-nav" data-lab="mobile-nav">
+      <h2>Mobile navigation</h2>
+      <p class="ds-lab__note">The page Header above is the live pattern: below 56rem, Nav + actions collapse behind a quiet hairline Menu/Close toggle (<code>aria-expanded</code>/<code>aria-controls</code>, 44px targets, 2px focus ring); the panel expands in-flow below the header row with stacked 44px links, the current page <code>aria-current="page"</code> on <code>accent-soft</code>/<code>accent-strong</code> bold, and the actions row below a hairline divider. Desktop at or above 56rem keeps the inline row unchanged. With no JavaScript the toggle stays hidden and links/actions remain visible (no-JS fallback). It closes on Escape (focus returns to the toggle), outside click, focus leaving the header, link activation, and crossing to 56rem — no focus trap, no scroll lock, no animations. Site navigation is ordinary nav/list/anchors, never <code>role="menu"</code>. See <code>docs/navigation.md</code>. Resize the window below 56rem to try the live header.</p>
+      <ul class="ds-lab__note">
+        <li>Toggle first, then links, then actions, then the page — natural DOM tab order, no roving tabindex.</li>
+        <li>One primary action maximum; on narrow screens it moves into the panel full-width instead of hiding.</li>
+        <li>Quiet hairline pill in both voices; punch stays on Button, Card, and Badge.</li>
+      </ul>
     </section>
 
     <section class="ds-lab__section" id="lab-nav" data-lab="nav">
@@ -124,7 +218,61 @@ const navItems = [
         ]} help="Pick the closest match." />
         <Select label="Plan (error)" name="lab-plan" options={[{ value: '', label: 'Choose…' }]} error="Select a plan." />
       </div>
-      <p class="ds-lab__note">Field contract: label + help or error; errors set aria-invalid and aria-describedby; disabled dims to 55%.</p>
+      <p class="ds-lab__note">Field contract: label + help or error; errors set aria-invalid and aria-describedby and use the semantic <code>status-error-strong</code> token for border + message (the required asterisk stays <code>accent-strong</code> — it is not an error state); disabled dims to 55%.</p>
+    </section>
+
+    <section class="ds-lab__section" id="lab-form-controls" data-lab="form-controls">
+      <h2>Form controls</h2>
+      <p class="ds-lab__note">Quiet native Checkbox, RadioGroup and Switch on full-row 44px label targets: a native checkbox (including its indeterminate state), native radios grouped by fieldset and legend, and a native checkbox carrying role=switch with the label left and the toggle right. Help is muted and errors use <code>status-error-strong</code>, linked via aria-describedby with aria-invalid; hairlines stay quiet in both voices and there are no transitions. See <code>docs/forms.md</code> for choosing a control.</p>
+      <div class="ds-lab__grid">
+        <div class="ds-lab__controls">
+          <Checkbox id="lab-check-copy" name="lab-copy" label="Email me a copy" help="We reply within two working days." />
+          <Checkbox id="lab-check-weekly" name="lab-weekly" label="Send weekly notes" checked />
+          <Checkbox id="lab-check-all" name="lab-all" label="Select all updates" indeterminate help="Shows two of three selected." />
+          <Checkbox id="lab-check-error" name="lab-privacy" label="Confirm the privacy note" error="Confirm you have read the privacy note." />
+          <Checkbox id="lab-check-disabled" name="lab-disabled" label="Archived option" disabled />
+        </div>
+        <div class="ds-lab__controls">
+          <RadioGroup legend="How should we reply?" name="lab-reply" value="email" help="Choose one." options={[{ value: 'email', label: 'Email', description: 'Replies within two working days.' }, { value: 'phone', label: 'Phone' }, { value: 'post', label: 'Post' }]} />
+          <RadioGroup legend="Billing period" name="lab-billing" error="Choose a billing period." options={[{ value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />
+        </div>
+        <div class="ds-lab__controls">
+          <Switch id="lab-switch-reply" name="lab-switch-reply" label="Reply within two working days" checked />
+          <Switch id="lab-switch-notes" name="lab-switch-notes" label="Weekly workshop notes" help="One email every Friday." />
+          <Switch id="lab-switch-disabled" name="lab-switch-disabled" label="Share feedback requests" disabled help="Turned off by your administrator." />
+          <Switch id="lab-switch-error" name="lab-switch-error" label="Auto-save drafts" error="Saving drafts is unavailable right now." />
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-lab__section" id="lab-loading" data-lab="loading">
+      <h2>Loading states</h2>
+      <p class="ds-lab__note">Four quiet indicators for four waits: Button loading keeps its label and accessible name while a currentColor spinner replaces the icon, sets aria-busy, and disables activation; Spinner is a hairline ring for short waits (decorative by default, or role=status with a label); Skeleton holds the final layout with static shapes and never animates — no pulse, no shimmer; Progress is a labelled bar, determinate with a value or indeterminate without one. Spin and slide durations derive from the slow motion token (<code>calc(var(--motion-duration-slow) * 4)</code> for spin, <code>* 8</code> for the slide), and under prefers-reduced-motion every loop stops, leaving a static ring or parked fill. See <code>docs/loading.md</code>.</p>
+      <div class="ds-lab__row">
+        <Button loading>Save changes</Button>
+        <Button variant="secondary" loading>Save draft</Button>
+        <Button variant="outline" loading>Publishing</Button>
+      </div>
+      <div data-voice="quiet" class="ds-lab__quiet">
+        <div class="ds-lab__row">
+          <Button loading>Quiet save</Button>
+        </div>
+      </div>
+      <div class="ds-lab__loading">
+        <div class="ds-lab__row">
+          <Spinner size="sm" />
+          <Spinner />
+          <Spinner size="lg" />
+          <Spinner label="Loading requests" />
+          <span class="ds-type-body-sm">Loading requests (status)</span>
+        </div>
+        <Skeleton lines={3} label="Loading drafts" />
+        <Skeleton variant="block" />
+        <Skeleton variant="circle" />
+        <Progress label="Uploading photos" value={60} />
+        <Progress label="Checking availability" />
+        <Progress label="Publishing guide" value={100} />
+      </div>
     </section>
 
     <section class="ds-lab__section" id="lab-table" data-lab="table">
@@ -143,23 +291,140 @@ const navItems = [
         ]}
       />
       <p class="ds-lab__note">Sortable headers are buttons; the script rewrites aria-sort. Hover highlights the row.</p>
+      <Table caption="Lab project requests" columns={labTableColumns} rows={labTableRows} selectable rowIdKey="reference" selected={['AA-1042']} rowActions={labTableActions} rowActionsLabel="Request actions" />
+      <p class="ds-lab__note">Select rows to see the checked state, indeterminate select-all, live count, and ds:table-select. Row menus dispatch ds:table-action with rowId; the Estimate (CAD) column aligns end with tabular numerals; the wrapper is a labelled focusable scroll region; see docs/table.md.</p>
     </section>
 
     <section class="ds-lab__section" id="lab-overlays" data-lab="overlays">
       <h2>Modal and tooltip</h2>
       <div class="ds-lab__row">
         <span data-modal-open="ds-lab-modal"><Button variant="secondary">Open modal</Button></span>
-        <Tooltip text="Helpful hint"><span class="ds-lab__tiptext">Hover or focus me</span></Tooltip>
+        <Tooltip text="Helpful hint"><Button variant="secondary" size="sm">Hover or focus me</Button></Tooltip>
+        <Tooltip text="Copies a shareable link that expires in seven days. Anyone with the link can view the draft."><Button variant="secondary" size="sm">Copy share link</Button></Tooltip>
       </div>
+      <p class="ds-lab__note">Tooltip: wrap a real interactive trigger (Button or link) — the wrapper adds no tab stop and the script merges the bubble id into the control's aria-describedby; bubble is plain text only, hoverable/persistent, wraps at 18rem, and Escape dismisses it without moving focus. Static text tooltips are not supported; use visible text or a real control.</p>
       <Modal id="ds-lab-modal" title="Lab modal">
         <p class="ds-lab__note">Native dialog: platform focus trap, Escape closes, backdrop click closes.</p>
         <span data-modal-close=""><Button variant="secondary">Close</Button></span>
       </Modal>
     </section>
 
+    <section class="ds-lab__section" id="lab-tabs" data-lab="tabs">
+      <h2>Tabs</h2>
+      <p class="ds-lab__note">Punch default: the active tab is a punch pill and its panel is a punch card. APG automatic activation — arrow keys move focus and select immediately, Home and End jump to the first and last tab. The tab row never wraps: on narrow screens it scrolls horizontally and the active tab scrolls into view. Wrap a section in data-voice quiet to restore hairlines and the quiet card instead. Guidance: use 2 to 6 short tabs, most-used first, start each panel with a heading matching its tab label, never disable tabs, and do not use tabs for content that needs side-by-side comparison.</p>
+      <Tabs ariaLabel="Project views" tabs={[{ id: 'overview', label: 'Overview' }, { id: 'activity', label: 'Activity' }, { id: 'files', label: 'Files' }]}>
+        <div slot="overview"><h3>Overview</h3><p>Project summary, recent decisions, and the next milestone in one place.</p></div>
+        <div slot="activity"><h3>Activity</h3><p>Latest edits and comments from the team, newest first.</p></div>
+        <div slot="files"><h3>Files</h3><p>Shared documents and exports for this project.</p></div>
+      </Tabs>
+      <div data-voice="quiet">
+        <Tabs ariaLabel="Billing views" tabs={[{ id: 'plans', label: 'Plans' }, { id: 'invoices', label: 'Invoices' }, { id: 'usage', label: 'Usage' }]}>
+          <div slot="plans"><h3>Plans</h3><p>Current plan, included seats, and the next renewal date.</p></div>
+          <div slot="invoices"><h3>Invoices</h3><p>Past invoices with amounts and payment status.</p></div>
+          <div slot="usage"><h3>Usage</h3><p>Usage this cycle against the plan limits.</p></div>
+        </Tabs>
+      </div>
+      <p class="ds-lab__note">Narrow frame: shrink the viewport or select the last tab below — the single row scrolls horizontally and the active tab scrolls into view.</p>
+      <div class="ds-lab__narrow">
+        <Tabs ariaLabel="Narrow project views" tabs={[{ id: 'n-overview', label: 'Overview' }, { id: 'n-activity', label: 'Activity' }, { id: 'n-files', label: 'Files and exports' }, { id: 'n-billing', label: 'Billing' }, { id: 'n-settings', label: 'Settings' }]}>
+          <div slot="n-overview"><h3>Overview</h3><p>Summary.</p></div>
+          <div slot="n-activity"><h3>Activity</h3><p>Recent activity.</p></div>
+          <div slot="n-files"><h3>Files and exports</h3><p>Files and exports.</p></div>
+          <div slot="n-billing"><h3>Billing</h3><p>Billing summary.</p></div>
+          <div slot="n-settings"><h3>Settings</h3><p>Project settings.</p></div>
+        </Tabs>
+      </div>
+    </section>
+
+    <section class="ds-lab__section" id="lab-accordion" data-lab="accordion">
+      <h2>Accordion</h2>
+      <p class="ds-lab__note">Punch slabs by default with a right-aligned caret; panels are independent, so multiple sections can be open at once. The panel height animates on the slow ease-out pair, with an instant fallback under prefers-reduced-motion. Semantics follow the APG disclosure pattern: a heading wraps a real button trigger (aria-expanded, aria-controls) and the panel is a labelled region. Enter or Space toggles the focused trigger, Tab moves through triggers and any focusable content inside open panels, and there are no arrow-key overrides. All sections start collapsed and sections are never disabled. Use an accordion for progressive disclosure on dense pages and mobile menus — not for content users need at a glance, and not for complex nested hierarchies.</p>
+      <Accordion items={[{ id: 'included', title: "What's included" }, { id: 'billing', title: 'Billing & invoices' }, { id: 'cancel', title: 'Cancelling or changing plans' }]}>
+        <div slot="included"><p>One workspace, unlimited viewers, and every template in the library. Panels open independently — open another section while this one stays expanded.</p><p><a href="#lab-accordion">Back to the top of this section</a>, or keep reading below.</p></div>
+        <div slot="billing"><p>Invoices land by email on the first of each month. Download PDFs, update the card on file, or switch to annual billing at any time.</p></div>
+        <div slot="cancel"><p>Cancel in two clicks from settings. Access continues until the end of the paid period, and you can export everything first.</p></div>
+      </Accordion>
+      <p class="ds-lab__note">Quiet wrapper: wrapping the accordion in data-voice quiet restores hairline slabs with card radius and no hard shadow.</p>
+      <div data-voice="quiet">
+        <Accordion items={[{ id: 'q-shipping', title: 'Shipping & delivery' }, { id: 'q-returns', title: 'Returns' }]}>
+          <div slot="q-shipping"><p>Orders ship within two business days, with tracking sent by email as soon as the parcel leaves.</p></div>
+          <div slot="q-returns"><p>Returns are free within 30 days — the label arrives with your order confirmation.</p></div>
+        </Accordion>
+      </div>
+    </section>
+
+    <section class="ds-lab__section" id="lab-breadcrumbs" data-lab="breadcrumbs">
+      <h2>Breadcrumbs</h2>
+      <p class="ds-lab__note">Secondary nav for deep hierarchies: the hierarchy path ending in the unlinked current page, marked aria-current="page". A nav landmark labelled Breadcrumb wraps an ordered list; the trail is quiet with chevron separators and never wraps onto multiple lines — a single line always. Deep trails and narrow widths collapse the middle ancestors into an accessible ellipsis disclosure: root, parent, and current stay visible, and activating the ellipsis opens the hidden links (Escape or an outside click closes it and Escape returns focus to the button). Place breadcrumbs above the page title, before main. Guidance: use for 3+ levels only, not on flat sites or linear step journeys; start with Home as a word, keep the current page unlinked, keep labels short, and keep hit areas at least 24px.</p>
+      <Breadcrumbs items={[{ label: 'Home', href: '#lab-breadcrumbs' }, { label: 'Projects', href: '#lab-breadcrumbs' }, { label: 'Atlas', href: '#lab-breadcrumbs' }]} current="Settings" />
+      <p class="ds-lab__note">Deep trail in a narrow frame: six crumbs exceed the default maxVisible of 4, so the middle ancestors collapse into the ellipsis disclosure (the narrow frame also triggers width-based collapse). Open the ellipsis to reach the hidden levels.</p>
+      <div class="ds-lab__narrow">
+        <Breadcrumbs items={[{ label: 'Home', href: '#lab-breadcrumbs' }, { label: 'Clients', href: '#lab-breadcrumbs' }, { label: 'Acme Corp', href: '#lab-breadcrumbs' }, { label: 'Projects', href: '#lab-breadcrumbs' }, { label: 'Atlas', href: '#lab-breadcrumbs' }]} current="Settings" />
+      </div>
+    </section>
+
+    <section class="ds-lab__section" id="lab-pagination" data-lab="pagination">
+      <h2>Pagination</h2>
+      <p class="ds-lab__note">Data-table companion: real anchor links via hrefForPage (server-rendered, no JS); the current page is a non-link span with aria-current="page". Anchored 7-slot truncation — first and last always visible, current page plus/minus 1, a decorative non-interactive ellipsis fills the gaps, at most 7 slots. Unavailable Previous is hidden on page 1 and Next is hidden on the last page (the middle shows both). Quiet 40px pills with a punch active page (accent fill, 2px ink border, hard shadow); a quiet wrapper overrides the current pill to a calm accent-soft/accent-strong hairline pill, still bold with aria-current (tint + weight, not color-only). Targets are 40px (24px AA floor, aim 44px touch); native Tab/Enter only, no arrow-key handlers. Don't use for linear steps or infinite feeds; totalPages of 1 or less renders nothing.</p>
+      <Pagination currentPage={1} totalPages={5} hrefForPage={() => '#lab-pagination'} ariaLabel="Pagination demo — first page" />
+      <p class="ds-lab__note">Middle of 20: both arrows show, with a double ellipsis (1 … 9, current 10, 11 … 20).</p>
+      <Pagination currentPage={10} totalPages={20} hrefForPage={() => '#lab-pagination'} ariaLabel="Pagination demo — many pages" />
+      <p class="ds-lab__note">Last page of 20: right-anchored (1 … 16 17 18 19, current 20); Next is hidden.</p>
+      <Pagination currentPage={20} totalPages={20} hrefForPage={() => '#lab-pagination'} ariaLabel="Pagination demo — last page" />
+    </section>
+
+    <section class="ds-lab__section" id="lab-toast" data-lab="toast">
+      <h2>Toast / status</h2>
+      <p class="ds-lab__note">Paper punch toast with a tinted status chip: success mint via <code>status-success-soft</code>, info periwinkle via <code>status-info-soft</code>, and error brick via <code>status-error-soft</code> chip with <code>status-error-strong</code> warning/title, reserved for errors only (semantic status roles, never coral). The singleton region renders once per page via <code>&lt;Toast /&gt;</code> and stacks at the bottom-right on desktop (bottom-center on narrow screens). Persistent pre-rendered announcers carry the status to assistive tech — a polite <code>role=status</code> region for success and info, an assertive <code>role=alert</code> region for errors only — so announcements are reliable while focus stays where it is; focus is never moved into the toast. Routine success and info toasts auto-dismiss after 5 seconds and pause the countdown on hover or while focus is inside the toast; errors persist until dismissed and carry a “Stays until dismissed” badge. A close button is always present. Entry runs on the slow/ease-out pair, exit on slow/ease-in, and both are instant under prefers-reduced-motion. API: dispatch a <code>ds:toast</code> CustomEvent on document with a detail containing status, title, and message (duration is optional, and 0 persists). Inline field errors stay inline in Input and Textarea, and important page messages use ErrorState or a banner instead of a toast.</p>
+      <div class="ds-lab__row">
+        <button type="button" class="ds-lab__toast-trigger" data-toast-demo="success">Trigger success toast</button>
+        <button type="button" class="ds-lab__toast-trigger" data-toast-demo="info">Trigger info toast</button>
+        <button type="button" class="ds-lab__toast-trigger" data-toast-demo="error">Trigger error toast</button>
+      </div>
+      <p class="ds-lab__note">Click a trigger, then Tab to the toast's close button to pause the countdown; the error toast stays until dismissed.</p>
+      <Toast />
+    </section>
+
+    <section class="ds-lab__section" id="lab-menu" data-lab="menu">
+      <h2>Menu / dropdown</h2>
+      <p class="ds-lab__note">APG Menu Button action menu: the trigger carries <code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, and <code>aria-controls</code>; the panel is <code>role=menu</code> labelled by the trigger (<code>aria-labelledby</code>); items are <code>role=menuitem</code> buttons with <code>tabindex="-1"</code>; separators are <code>role=separator</code> list items; disabled items use <code>aria-disabled</code>, stay focusable, but do not activate. Focus moves with roving real DOM focus (<code>item.focus()</code>) and the focused item shows an inset 2px ring. This is for action lists only — site-navigation link lists use a disclosure/nav pattern, not this Menu — and lists are flat in v1.2 (no submenus). Keys: click, Enter, Space, or ArrowDown opens and focuses the first item; ArrowUp opens and focuses the last; ArrowDown/ArrowUp move with wrap; Home/End jump to first/last; a printable letter jumps to the next item starting with it (typeahead); Enter/Space activates an enabled item, closes the menu, and returns focus to the trigger; Escape closes and returns focus to the trigger; Tab closes and lets focus move on; an outside click closes. The trigger is a punch pill with a caret that rotates when open, or a square icon-only trigger (Phosphor dots-three) with a sr-only label; a quiet wrapper overrides the trigger to hairline with no shadow (active press reset), while the panel stays quiet hairline in both voices. The panel is a quiet hairline overlay (hairline border, card radius, soft shadow) with accent-soft hover/focus items, muted disabled items, and <code>status-error-strong</code> danger items (<code>status-error-soft</code> background on hover/focus). Opening runs slow/ease-out, closing slow/ease-in, and reduced motion is instant. Selecting an item dispatches a <code>ds:menu-select</code> CustomEvent with id and label detail (the status line below listens for it).</p>
+      <div class="ds-lab__row">
+        <Menu triggerLabel="Actions" items={[{ id: 'edit', label: 'Edit project' }, { id: 'duplicate', label: 'Duplicate' }, { id: 'archive', label: 'Archive', disabled: true }, { id: 'delete', label: 'Delete project', danger: true, separatorBefore: true }]} />
+      </div>
+      <div class="ds-lab__menu-row">
+        <span>Atlas project · Updated 2h ago</span>
+        <Menu triggerLabel="Actions for Atlas project" iconOnly align="end" items={[{ id: 'edit', label: 'Edit project' }, { id: 'duplicate', label: 'Duplicate' }, { id: 'archive', label: 'Archive', disabled: true }, { id: 'delete', label: 'Delete project', danger: true, separatorBefore: true }]} />
+      </div>
+      <p class="ds-lab__note" data-menu-status role="status">No menu action selected yet.</p>
+    </section>
+
     <section class="ds-lab__section" id="lab-auth" data-lab="auth">
       <h2>Auth form</h2>
       <AuthForm />
+      <p class="ds-lab__note">The error summary is a labelled group (heading “There is a problem”, <code>role=group</code>, <code>aria-labelledby</code>, <code>tabindex=-1</code>) with a linked error list and no live-alert role: focus moves to the summary on invalid submit (and on a visible server error), and each summary link focuses its field. Labels are “Email address” and “Password” with the required asterisk and the “All fields are required.” note; validation is submit-only (<code>novalidate</code> + native constraints) with per-field inline errors linked via <code>aria-invalid</code> + <code>aria-describedby</code> that clear on edit. Server failures show one generic message via the <code>error</code> prop — never reveal whether the email exists. Form and field ids are unique per instance; summary and inline errors use <code>status-error-soft</code>/<code>status-error-strong</code> with an <code>accent-strong</code> focus ring.</p>
+    </section>
+
+    <section class="ds-lab__section" id="lab-alert" data-lab="alert">
+      <h2>Alerts</h2>
+      <p class="ds-lab__note">Persistent inline Alert/Banner in four semantic tones (info, success, warning, error) with a tinted status icon chip plus visible title and body words — never color-only. Punch paper frame by default (2px ink border, radius-punch, hard shadow); a <code>data-voice="quiet"</code> wrapper restores the hairline frame. The <code>actions</code> slot sits below the body with at most one primary action. Optional dismiss is a 44px icon button with <code>aria-label="Dismiss alert"</code> and no auto-dismiss timer; dismissing hides the alert and dispatches <code>ds:alert-dismiss</code>. Static persistent alerts omit <code>role</code> (labelled section via <code>aria-labelledby</code>); dynamically inserted info/success may use <code>role="status"</code> and dynamic error/urgent warning may use <code>role="alert"</code>. Distinct from transient Toast, full-page ErrorState, and the form error summary. The warning below omits dismiss because critical notices may not be dismissible.</p>
+      <div class="ds-lab__alerts">
+        <Alert tone="info" title="New: draft saving is on" body="Drafts now save as you type. Your changes are kept for 30 days." dismissible><Button slot="actions" size="sm" href="#lab-alert">Learn more</Button></Alert>
+        <Alert tone="success" title="Request AA-1042 saved" body="Your changes are saved. You can keep editing or return to the project list."><Button slot="actions" size="sm" variant="secondary" href="#lab-alert">View request</Button></Alert>
+        <Alert tone="warning" title="Planned maintenance on Saturday" body="Project requests and quote submissions will be unavailable from 8 pm to 11 pm on Saturday 19 December. Save your draft before 8 pm."><Button slot="actions" size="sm" href="#lab-alert">View status page</Button></Alert>
+        <Alert tone="error" title="Could not save changes" body="Check your connection and try again. Your last saved version is still safe." dismissible><Button slot="actions" size="sm" variant="secondary" href="#lab-alert">Try again</Button></Alert>
+      </div>
+      <div data-voice="quiet">
+        <Alert tone="success" title="Chat message saved" body="We will reply within two working days." dismissible><Button slot="actions" size="sm" variant="secondary" href="#lab-alert">Quiet action</Button></Alert>
+      </div>
+    </section>
+
+    <section class="ds-lab__section" id="lab-theming" data-lab="theming">
+      <h2>Theming</h2>
+      <p class="ds-lab__note">System follows your OS preference and updates when it changes; Light and Dark persist in localStorage (<code>ds-theme</code>); choosing System removes the stored override. Base's inline head script sets the theme before first paint, and <code>meta[name="color-scheme"]</code> plus CSS map native controls and scrollbars. The toggle is a quiet hairline segmented control with 44px targets and 2px focus rings, fixed in both voices. See <code>docs/theming.md</code>.</p>
+      <div class="ds-lab__theming">
+        <ThemeToggle />
+        <p class="ds-lab__note">Toggle applies immediately and persists across reloads.</p>
+      </div>
     </section>
 
     <section class="ds-lab__section" id="lab-states" data-lab="states">
@@ -168,15 +433,64 @@ const navItems = [
         <EmptyState title="No drafts" body="Drafts you save will land here."><Button size="sm">New draft</Button></EmptyState>
         <ErrorState title="Load failed" body="Check the connection and try again."><Button size="sm" variant="secondary">Retry</Button></ErrorState>
       </div>
+      <p class="ds-lab__note">ErrorState uses semantic status tokens: <code>status-error-soft</code> chip, <code>status-error-strong</code> title, paired with the warning icon + visible status word/title — never color alone.</p>
     </section>
 
     <section class="ds-lab__section" id="lab-type" data-lab="type-scale">
       <h2>Type scale</h2>
-      <h1 class="ds-display">Display h1 — Bricolage</h1>
-      <h2>Heading h2 — Bricolage</h2>
-      <h3>Heading h3 — Bricolage</h3>
-      <p>Body — Inter. The quick brown fox at 1rem/1.6.</p>
-      <p><small>Small print — Inter at 0.8125rem, muted.</small></p>
+      <p class="ds-lab__note">Eight role tokens bundle family, weight, size, line-height, and tracking as <code>--type-&lt;role&gt;-*</code> vars. Display, h1, and h2 are fluid <code>clamp()</code> sizes; h3 and the body roles are fixed rem (body stays 16px). Each sample below renders on a non-heading element with its role class, so visual size never dictates heading level. Measures cap line length: <code>--measure-prose: 65ch</code> and <code>--measure-lede: 55ch</code>.</p>
+      <div class="ds-lab__type-demo">
+        <p class="ds-type-display">Display — Bricolage · clamp(2.5rem, 1.95rem + 2.7vw, 4rem) / 700 / 1.05 / -0.02em</p>
+        <p class="ds-type-h1">H1 role — Bricolage · clamp(1.75rem, 1.55rem + 0.95vw, 2.25rem) / 700 / 1.15 / -0.015em</p>
+        <p class="ds-type-h2">H2 role — Bricolage · clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem) / 700 / 1.2 / -0.01em</p>
+        <p class="ds-type-h3">H3 role — Bricolage · 1.125rem / 700 / 1.3 / -0.005em</p>
+        <p class="ds-type-body">Body role — Inter · 1rem / 400 / 1.6 / 0. The quick brown fox jumps over the lazy dog at a fixed, zoom-safe 16px.</p>
+        <p class="ds-type-body-sm">Body-sm role — Inter · 0.875rem / 400 / 1.55 / 0. Compact copy for controls, help, and secondary text.</p>
+        <p class="ds-type-caption">Caption role — Inter · 0.75rem / 400 / 1.4 / 0. Small metadata and badges.</p>
+        <p class="ds-type-eyebrow">Eyebrow role — Inter · 0.75rem / 600 / 1.4 / 0.06em, uppercase.</p>
+      </div>
+      <p class="ds-type-body ds-measure-prose ds-lab__measure-demo">Prose measure (65ch): long-form copy stays within a readable line length, so the eye never has to travel an endless line of text across a wide screen.</p>
+      <p class="ds-type-body ds-measure-lede ds-lab__measure-demo">Lede measure (55ch): introductions read a touch narrower than body copy, which keeps the opening lines easy to scan.</p>
+    </section>
+
+    <section class="ds-lab__section" id="lab-layout" data-lab="layout">
+      <h2>Layout</h2>
+      <p class="ds-lab__note">Content-driven breakpoints (<code>sm</code> 40rem, <code>md</code> 56rem, <code>lg</code> 72rem), container widths (page 72rem, narrow 44rem, form 28rem), a fluid gutter <code>clamp(1rem, 3vw, 2rem)</code>, and section rhythm (section <code>clamp(2.5rem, 6vw, 4rem)</code>, compact <code>clamp(1.5rem, 3vw, 2.5rem)</code>) ship as <code>--layout-*</code> tokens. Breakpoints map to Tailwind v4 responsive utilities in <code>theme.css</code>; containers, sections, the 12-column grid, and stacks are <code>.ds-*</code> primitives. One container per section, no nesting; a full-bleed background sits on the outer section with the container inside. Text measure stays a typography token (<code>--measure-*</code>) — containers never override it.</p>
+      <div class="ds-lab__swatches">
+        <span class="ds-lab__swatch"><strong>breakpoint-sm</strong> 40rem</span>
+        <span class="ds-lab__swatch"><strong>breakpoint-md</strong> 56rem</span>
+        <span class="ds-lab__swatch"><strong>breakpoint-lg</strong> 72rem</span>
+        <span class="ds-lab__swatch"><strong>container-page</strong> 72rem</span>
+        <span class="ds-lab__swatch"><strong>container-narrow</strong> 44rem</span>
+        <span class="ds-lab__swatch"><strong>container-form</strong> 28rem</span>
+        <span class="ds-lab__swatch"><strong>gutter</strong> clamp(1rem, 3vw, 2rem)</span>
+        <span class="ds-lab__swatch"><strong>section</strong> clamp(2.5rem, 6vw, 4rem)</span>
+        <span class="ds-lab__swatch"><strong>section-compact</strong> clamp(1.5rem, 3vw, 2.5rem)</span>
+      </div>
+      <div class="ds-lab__layout-demo">
+        <p class="ds-lab__note">Containers: <code>.ds-container</code> (page), <code>--narrow</code>, <code>--form</code>, and <code>--full</code> (no max width) — each centered with fluid gutter padding.</p>
+        <div class="ds-container ds-container--narrow ds-lab__layout-bar"><p>Narrow container (44rem)</p></div>
+        <div class="ds-container ds-container--form ds-lab__layout-bar"><p>Form container (28rem)</p></div>
+      </div>
+      <div class="ds-lab__layout-demo">
+        <p class="ds-lab__note">Grid: <code>.ds-grid</code> is 12 fluid columns with the gutter token as the gap; spans stack below the <code>md</code> breakpoint (56rem).</p>
+        <div class="ds-grid">
+          <div class="ds-lab__span-8 ds-lab__layout-cell"><p>Main — span 8 at md and up</p></div>
+          <aside class="ds-lab__span-4 ds-lab__layout-cell"><p>Aside — span 4 at md and up</p></aside>
+        </div>
+        <div class="ds-grid ds-grid--auto">
+          <div class="ds-lab__layout-cell"><p>Auto-fit card one</p></div>
+          <div class="ds-lab__layout-cell"><p>Auto-fit card two</p></div>
+          <div class="ds-lab__layout-cell"><p>Auto-fit card three</p></div>
+        </div>
+      </div>
+      <div class="ds-lab__layout-demo">
+        <p class="ds-lab__note">Section rhythm: <code>.ds-section</code> and <code>.ds-section--compact</code> own the vertical padding; <code>.ds-stack</code> spaces children vertically (sm / default / lg / xl).</p>
+        <div class="ds-section ds-lab__rhythm"><p>Section rhythm band</p></div>
+        <div class="ds-section ds-section--compact ds-lab__rhythm"><p>Compact rhythm band</p></div>
+        <div class="ds-stack ds-stack--sm"><p>Stack sm — first</p><p>Stack sm — second</p></div>
+        <div class="ds-stack ds-stack--lg"><p>Stack lg — first</p><p>Stack lg — second</p></div>
+      </div>
     </section>
 
     <section class="ds-lab__section" id="lab-spacing" data-lab="spacing-scale">
@@ -187,10 +501,10 @@ const navItems = [
         <span class="ds-lab__swatch ds-lab__swatch--slab">radius-slab 16</span>
         <span class="ds-lab__swatch ds-lab__swatch--pill">radius-pill</span>
       </div>
-      <p class="ds-lab__note">One hairline border, one soft shadow (hover the lift card above), one 150ms motion pair with a reduced-motion fallback.</p>
+      <p class="ds-lab__note">One hairline border, one soft shadow (hover the lift card above), one bounded motion scale — fast/base/slow with ease-out (ease-in reserved for exits) — with a reduced-motion fallback. See Motion below.</p>
     </section>
 
-    <section class="ds-lab__section ds-lab__band dark" id="lab-dark" data-lab="dark-band" aria-label="Dark mode preview">
+    <section class="ds-lab__section" id="lab-motion" data-lab="motion"><h2>Motion</h2><p class="ds-lab__note">Bounded scale: fast for micro feedback, base for lift/press, slow for reveals; ease-out for entrances and feedback, ease-in reserved for exits/dismissals. This page never auto-loops motion — samples play on hover, or click Replay. Under prefers-reduced-motion the duration tokens zero out and samples are frozen.</p><div class="ds-lab__swatches"><span class="ds-lab__swatch"><strong>fast</strong> 100ms</span><span class="ds-lab__swatch"><strong>base</strong> 150ms</span><span class="ds-lab__swatch"><strong>slow</strong> 250ms</span><span class="ds-lab__swatch"><strong>ease-out</strong> cubic-bezier(0.2, 0, 0, 1)</span><span class="ds-lab__swatch"><strong>ease-in</strong> cubic-bezier(0.3, 0, 1, 1) — exits only</span></div><div class="ds-lab__grid"><div class="ds-lab__motion-sample" data-motion-sample><p><strong>Fast</strong> — hover to play (micro feedback)</p><div class="ds-lab__motion-track"><span class="ds-lab__motion-dot ds-lab__motion-dot--fast"></span></div></div><div class="ds-lab__motion-sample" data-motion-sample><p><strong>Base</strong> — hover to play (lift/press timing)</p><div class="ds-lab__motion-track"><span class="ds-lab__motion-dot ds-lab__motion-dot--base"></span></div></div><div class="ds-lab__motion-sample" data-motion-sample><p><strong>Slow</strong> — hover to play (reveal timing)</p><div class="ds-lab__motion-track"><span class="ds-lab__motion-dot ds-lab__motion-dot--slow"></span></div></div><div class="ds-lab__motion-sample" data-motion-sample><p><strong>Base replay</strong> — click to replay</p><div class="ds-lab__motion-track"><span class="ds-lab__motion-dot ds-lab__motion-dot--base"></span></div><button type="button" class="ds-lab__motion-replay" data-motion-replay>Replay</button></div><div class="ds-lab__motion-sample" data-motion-sample><p><strong>Ease-in exit</strong> — click to replay (reserved for dismissals; no current component uses it)</p><div class="ds-lab__motion-track"><span class="ds-lab__motion-dot ds-lab__motion-dot--ease-in"></span></div><button type="button" class="ds-lab__motion-replay" data-motion-replay>Replay</button></div></div></section><section class="ds-lab__section ds-lab__band dark" id="lab-dark" data-lab="dark-band" aria-label="Dark mode preview">
       <h2>Dark band</h2>
       <p class="ds-lab__note">This band renders the same semantic tokens under .dark: paper, ink, accent, and muted all flip as a pair.</p>
       <div class="ds-lab__row">
@@ -201,9 +515,39 @@ const navItems = [
       <Card title="Dark card"><p>Cards, buttons, and badges reuse the same markup in both modes.</p></Card>
     </section>
 
+    <section class="ds-lab__section" id="lab-focus" data-lab="focus-order">
+      <h2>Skip link &amp; focus order</h2>
+      <p class="ds-lab__note"><code>Base.astro</code> renders one skip link as the first element in <code>&lt;body&gt;</code>: press Tab from the top of this page to see the off-screen punch pill appear, then Enter to jump straight to <code>&lt;main id="main-content" tabindex="-1"&gt;</code>. The static sample below shows its focused look; the real link is only visible while focused (hidden off-screen by transform, never <code>display: none</code>).</p>
+      <div class="ds-lab__row"><span class="ds-lab__skip-sample">Skip to main content</span></div>
+      <p class="ds-lab__note">Focus-order rules: DOM order is visual order; never use a positive <code>tabindex</code> (use <code>tabindex="-1"</code> only for programmatic targets such as <code>#main-content</code>); 2px <code>accent-strong</code> focus-visible rings stay on every control; <code>scroll-padding-top: 5rem</code> on <code>html</code> keeps jumped-to focus clear of the sticky header; overlays restore focus to their trigger on close (the native dialog handles this for Modal).</p>
+    </section>
+
+    <section class="ds-lab__section" id="lab-density" data-lab="density">
+      <h2>Density</h2>
+      <p class="ds-lab__note">No compact mode, no density tokens, and no component size variants by design — spacing stays on the Tailwind default scale (4px base). Dense regions use a recipe instead: wrap dense Card/Button/Badge clusters in <code>data-voice="quiet"</code>, put tabular numerals (<code>font-variant-numeric: tabular-nums</code> / <code>ds:tabular-nums</code>) on numeric columns, right-align numeric values and headers with consistent decimal places, and keep control targets at least 24×24 AA (aim 44×44 touch) — never shrink controls to fit density.</p>
+      <div data-voice="quiet" class="ds-lab__quiet">
+        <Card eyebrow="Ledger" title="Dense quiet panel">
+          <table class="ds-lab__table">
+            <caption class="ds-lab__note">Quarterly amounts, right-aligned tabular numerals</caption>
+            <thead><tr><th scope="col">Item</th><th scope="col" class="ds-lab__num">Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Design tokens</td><td class="ds-lab__num">1,240.00</td></tr>
+              <tr><td>Components</td><td class="ds-lab__num">86.50</td></tr>
+              <tr><td>Lab pages</td><td class="ds-lab__num">3.00</td></tr>
+            </tbody>
+          </table>
+        </Card>
+        <div class="ds-lab__row">
+          <Button size="sm">Export</Button>
+          <Button size="sm" variant="secondary">Filter</Button>
+          <Badge variant="accent">3 rows</Badge>
+        </div>
+      </div>
+    </section>
+
     <section class="ds-lab__section" id="lab-quiet" data-lab="quiet-voice" aria-label="Quiet voice opt-in demo">
       <h2>Quiet voice (opt-in)</h2>
-      <p class="ds-lab__note">Punch is the default: 2px ink borders with a small hard offset shadow. Wrap any section in <code>data-voice="quiet"</code> to restore hairlines and the soft shadow for the Button, Card, and Badge inside it. Fields, overlays, tables, and nav keep hairline precision in both voices.</p>
+      <p class="ds-lab__note">Punch is the default: 2px ink borders with a small hard offset shadow. Wrap any section in <code>data-voice="quiet"</code> to restore hairlines and no/soft shadow for the Button, Card, Badge, Tabs, Accordion, Menu trigger, and Pagination current pill inside it (Tabs and Accordion quiet demos live in their own sections). Quiet is a component-voice override (border width/shadow/radius only), not a theme/mode/tokens change; it inherits to descendants, nested quiet wrappers are harmless no-ops, and there is no nested un-quiet reset — one voice per region, so place a child that must stay punch outside the wrapper. Toast and the skip link stay fixed punch; fields, overlays, tables, and nav keep hairline precision in both voices.</p>
       <div data-voice="quiet" class="ds-lab__quiet">
         <div class="ds-lab__row">
           <Button>Primary</Button>
@@ -212,6 +556,11 @@ const navItems = [
           <Badge>Neutral</Badge>
         </div>
         <Card eyebrow="Quiet" title="Quiet card"><p>Same Card markup, hairline frame, no hard shadow.</p></Card>
+        <div class="ds-lab__row">
+          <Menu triggerLabel="Quiet actions" items={[{ id: 'edit', label: 'Edit' }, { id: 'duplicate', label: 'Duplicate' }, { id: 'archive', label: 'Archive' }]} />
+        </div>
+        <Pagination currentPage={5} totalPages={20} hrefForPage={() => '#lab-quiet'} ariaLabel="Quiet pagination demo" />
+        <Alert tone="info" title="Quiet alert demo" body="Hairline frame inside the quiet wrapper." dismissible />
       </div>
     </section>
 
@@ -221,49 +570,183 @@ const navItems = [
       <Breakout />
     </section>
 
+    <section class="ds-lab__section" id="lab-brand" data-lab="brand">
+      <h2>Brand &amp; metadata</h2>
+      <p class="ds-lab__note">One punch dot tile — rounded paper tile, plum-ink keyline, centred coral dot — mirrors the Header coral dot and carries every brand surface locally from <code>public/</code>: an adaptive SVG favicon (legible at 16 and 32), a 32 legacy ICO, a solid-paper 180 apple touch icon, manifest icons at 192 and 512, and a 512 maskable icon with the mark inside the central safe zone. The editorial paper share card is 1200×630 (<code>/og-card.svg</code> master, <code>/og-card.png</code> raster). <code>Base.astro</code> supplies the metadata defaults — title, <code>description</code>, <code>canonical</code>, <code>image</code>, <code>imageAlt</code>, <code>lang</code>, <code>siteName</code>, light/dark <code>theme-color</code> metas token-derived from <code>tokens/tokens.json</code>, favicon and manifest links, and Open Graph / Twitter tags — under an absolute-only URL policy: values resolve against <code>Astro.site</code> and must be http/https, and when no site is configured the canonical and image tags are omitted rather than emitted as relative or localhost URLs. The pre-paint theme script order is preserved immediately after the <code>color-scheme</code> meta, so the no-FOUC behaviour is unchanged. See <code>docs/brand.md</code> for the full guide.</p>
+      <div class="ds-lab__brand-marks">
+        <img src="/favicon.svg" alt="Trio + Punch mark at 32 pixels" width="32" height="32" />
+        <img src="/favicon.svg" alt="Trio + Punch mark at 48 pixels" width="48" height="48" />
+        <img src="/apple-touch-icon.png" alt="Trio + Punch apple touch icon" width="64" height="64" />
+        <img src="/icon-512.png" alt="Trio + Punch app icon" width="96" height="96" />
+      </div>
+      <figure class="ds-lab__brand-og">
+        <img src="/og-card.png" alt="Trio + Punch share card: warm paper, plum ink, and a little punch." width="600" height="315" loading="lazy" decoding="async" />
+        <figcaption class="ds-lab__note">Open Graph share card · 1200 × 630 · <code>/og-card.png</code> (master <code>/og-card.svg</code>)</figcaption>
+      </figure>
+    </section>
+
+    <section class="ds-lab__section" id="lab-imagery" data-lab="imagery">
+      <h2>Imagery</h2>
+      <p class="ds-lab__note">Evidence over decoration: real photos, honest screenshots, and flat diagrams in quiet hairline frames. Ratios 16:9, 2:1, 3:2, 4:3, and 1:1. Every informative figure carries a caption, a credit line where one is due, and alt text chosen by purpose. Images are served locally in AVIF or WebP, sized with srcset and sizes, lazy below the fold, and under 500 KB.</p>
+      <div class="ds-lab__ratios">
+        <div class="ds-lab__ratio ds-lab__ratio--wide"><span>16:9 · hero or embed</span></div>
+        <div class="ds-lab__ratio ds-lab__ratio--band"><span>2:1 · optional wide band</span></div>
+        <div class="ds-lab__ratio"><span>3:2 · photo</span></div>
+        <div class="ds-lab__ratio ds-lab__ratio--card"><span>4:3 · card</span></div>
+        <div class="ds-lab__ratio ds-lab__ratio--square"><span>1:1 · avatar or thumbnail</span></div>
+      </div>
+      <figure class="ds-lab__image-figure">
+        <div class="ds-lab__image-diagram" role="img" aria-label="Sample flat diagram: draft, review, publish">
+          <span class="ds-lab__image-step ds-lab__image-step--1">Draft</span><span class="ds-lab__image-arrow" aria-hidden="true">→</span><span class="ds-lab__image-step ds-lab__image-step--2">Review</span><span class="ds-lab__image-arrow" aria-hidden="true">→</span><span class="ds-lab__image-step ds-lab__image-step--3">Publish</span>
+        </div>
+        <figcaption class="ds-lab__note">Sample flat diagram in a quiet hairline frame · no external image asset</figcaption>
+      </figure>
+      <p class="ds-lab__note">See <code>docs/imagery.md</code>.</p>
+    </section>
+
+    <section class="ds-lab__section" id="lab-data-viz" data-lab="data-viz">
+      <h2>Data visualization</h2>
+      <p class="ds-lab__note">Trio-derived data roles in fixed order, direct labels plus a secondary encoding, 3:1 or better on paper and paper-raised in both modes, and a data table alternative for every chart. Status colors stay reserved for meaning and never appear as series colors.</p>
+      <div class="ds-lab__dv-swatches">
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--data-1"><span class="ds-lab__dv-swatch-label">data-1 · series 1</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--data-2"><span class="ds-lab__dv-swatch-label">data-2 · series 2</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--data-3"><span class="ds-lab__dv-swatch-label">data-3 · series 3</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--neutral"><span class="ds-lab__dv-swatch-label">data-neutral · Other</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--seq-1"><span class="ds-lab__dv-swatch-label">data-seq-1 · low</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--seq-2"><span class="ds-lab__dv-swatch-label">data-seq-2</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--seq-3"><span class="ds-lab__dv-swatch-label">data-seq-3</span></span>
+        <span class="ds-lab__dv-swatch ds-lab__dv-swatch--seq-4"><span class="ds-lab__dv-swatch-label">data-seq-4 · high</span></span>
+      </div>
+      <div class="ds-lab__dv-bars" role="img" aria-label="Sample bar chart: New 12, Quoted 8, Won 6, Closed 4">
+        <div class="ds-lab__dv-bar-row"><span class="ds-lab__dv-bar-label">New 12</span><span class="ds-lab__dv-bar-fill ds-lab__dv-bar-fill--1" style="width: 100%;"></span></div>
+        <div class="ds-lab__dv-bar-row"><span class="ds-lab__dv-bar-label">Quoted 8</span><span class="ds-lab__dv-bar-fill ds-lab__dv-bar-fill--2" style="width: 67%;"></span></div>
+        <div class="ds-lab__dv-bar-row"><span class="ds-lab__dv-bar-label">Won 6</span><span class="ds-lab__dv-bar-fill ds-lab__dv-bar-fill--3" style="width: 50%;"></span></div>
+        <div class="ds-lab__dv-bar-row"><span class="ds-lab__dv-bar-label">Closed 4</span><span class="ds-lab__dv-bar-fill ds-lab__dv-bar-fill--neutral" style="width: 33%;"></span></div>
+      </div>
+      <div class="ds-lab__dv-seq" role="img" aria-label="Sequential data color scale from low to high">
+        <span class="ds-lab__dv-seq-step ds-lab__dv-seq-step--1"><span class="ds-lab__dv-step-label">Low</span></span><span class="ds-lab__dv-seq-step ds-lab__dv-seq-step--2"><span class="ds-lab__dv-step-label">data-seq-2</span></span><span class="ds-lab__dv-seq-step ds-lab__dv-seq-step--3"><span class="ds-lab__dv-step-label">data-seq-3</span></span><span class="ds-lab__dv-seq-step ds-lab__dv-seq-step--4"><span class="ds-lab__dv-step-label">High</span></span>
+      </div>
+      <p class="ds-lab__note">Categorical max 3 series + Other; sequential low to high; see <code>docs/data-viz.md</code>. Chart pairs are gated in <code>scripts/contrast.mjs</code> (32 pairs at 3:1).</p>
+    </section>
+
+    <section class="ds-lab__section" id="lab-content" data-lab="content-primitives">
+      <h2>Content primitives</h2>
+      <p class="ds-lab__note">Avatar, Divider, Link, and Figure cover everyday content. Avatars are quiet hairline identity (circle for people, square for entities) with initials fallback; links stay underlined; figures use a quiet hairline frame and reserved ratios. See <code>docs/content-primitives.md</code>.</p>
+      <div class="ds-lab__content-grid">
+        <div class="ds-lab__divider-demo">
+          <h3>Avatar</h3>
+          <div class="ds-lab__avatar-row">
+            <span class="ds-lab__avatar-cell"><Avatar name="Alder & Ash" size="sm" /><span>sm · 24px · AA</span></span>
+            <span class="ds-lab__avatar-cell"><Avatar name="Ada Lovelace" /><span>md · 32px · AL</span></span>
+            <span class="ds-lab__avatar-cell"><Avatar name="Fieldnote" size="lg" /><span>lg · 40px · F</span></span>
+            <span class="ds-lab__avatar-cell"><Avatar name="Mara Kim" size="xl" /><span>xl · 48px · MK</span></span>
+          </div>
+          <div class="ds-lab__avatar-row">
+            <span class="ds-lab__avatar-cell"><Avatar name="Ada Lovelace" shape="square" /><span>square</span></span>
+            <span class="ds-lab__avatar-cell"><Avatar name="Trio + Punch" src="/favicon.svg" shape="square" size="lg" /><span>photo · square</span></span>
+          </div>
+          <p class="ds-lab__avatar-pair"><Avatar name="Ada Lovelace" decorative /><span><strong>Ada Lovelace</strong> · decorative beside the name</span></p>
+          <p class="ds-lab__note">Standalone initials carry <code>role="img"</code> and <code>aria-label</code> from the name; a broken photo falls back to initials at the same fixed size.</p>
+        </div>
+        <div class="ds-lab__divider-demo">
+          <h3>Divider</h3>
+          <span>First block above the horizontal rule.</span>
+          <Divider />
+          <span>Second block below the rule, spaced by layout.</span>
+          <div class="ds-lab__meta-row">
+            <span>Updated December 2026</span>
+            <Divider orientation="vertical" />
+            <span>6 minute read</span>
+            <Divider orientation="vertical" decorative />
+            <span>Lab sample</span>
+          </div>
+          <Divider decorative />
+          <span>Decorative rules hide from assistive technology.</span>
+        </div>
+        <div class="ds-lab__divider-demo">
+          <h3>Link</h3>
+          <p class="ds-lab__link-demo">Links stay underlined at rest, thicken on hover and focus, and open in the same window. <a class="ds-link" href="#lab-index">Open the component index</a></p>
+          <p class="ds-lab__note">Use <code>Button</code> for actions and <code>.ds-link</code> for navigation. Link text names the destination — never <code>Click here</code> or bare <code>Learn more</code>.</p>
+        </div>
+      </div>
+      <div class="ds-lab__divider-demo">
+        <h3>Figure and media</h3>
+        <div class="ds-lab__content-figure">
+          <Figure src="/og-card.png" alt="Trio + Punch share card with the headline Warm paper, plum ink, and a little punch." width={1200} height={630} ratio="16x9" caption="Share card / 1200 × 630" credit="Trio + Punch share art" />
+        </div>
+        <div class="ds-lab__ratio-grid">
+          <div class="ds-media ds-media--16x9 ds-lab__ratio-box"><span>16x9</span></div>
+          <div class="ds-media ds-media--2x1 ds-lab__ratio-box"><span>2x1</span></div>
+          <div class="ds-media ds-media--3x2 ds-lab__ratio-box"><span>3x2</span></div>
+          <div class="ds-media ds-media--4x3 ds-lab__ratio-box"><span>4x3</span></div>
+          <div class="ds-media ds-media--1x1 ds-lab__ratio-box"><span>1x1</span></div>
+        </div>
+        <p class="ds-lab__note">Ratio utilities reserve space before the picture loads. Use <code>fit="contain"</code> (<code>.ds-media--contain</code>) for diagrams that must never crop, and <code>loading="eager"</code> only for an above-the-fold hero.</p>
+      </div>
+    </section>
+
     <section class="ds-lab__section" id="lab-index" data-lab="index">
       <h2>Component index</h2>
       <dl class="ds-lab__index">
-        <div><dt>Color trio — tokens/tokens.json</dt><dd>Coral accent ramp (the amp/tone knob), fixed periwinkle support-1 and mint support-2, cream paper + plum ink. Every fill ships light + dark and passes AA; hover states pass with no exceptions.</dd></div>
-        <div><dt>Button — ui/Button.astro</dt><dd>Anatomy: pill, label + optional icon, 2px ink border, hard offset shadow. States: hover swaps to the strong fill with paper text, active presses into the frame, focus-visible 2px strong ring, disabled 55%. Do: use the link form for navigation. Don't: invent sizes or colors.</dd></div>
+        <div><dt>Color trio — tokens/tokens.json</dt><dd>Coral accent ramp (the amp/tone knob), fixed periwinkle support-1 and mint support-2, cream paper + plum ink. Every fill ships light + dark and passes AA; hover states pass with no exceptions. Status roles are separate semantic tokens (see Status colors) and never brand/decorative.</dd></div>
+        <div><dt>Status colors — semantic tokens</dt><dd>Anatomy: <code>status-error-soft</code> / <code>status-error-strong</code> / <code>status-error</code>, <code>status-warning-soft</code> / <code>status-warning-strong</code>, <code>status-success-soft</code> (aliases support-2-soft), <code>status-info-soft</code> (aliases support-1-soft); each ships light + dark and passes AA. Recipe: paper card + tinted chip for alerts; error/danger outline default, solid <code>status-error</code> final-confirm only; warning never for errors. Do: pair every status color with an icon + visible status word/title, keep body text neutral, use danger outline first and confirm irreversible actions. Don't: use status colors decoratively or as brand, use coral/accent for errors or danger, rely on color alone, or use danger-solid as the default.</dd></div>
+        <div><dt>Layout — layout tokens + theme.css</dt><dd>Anatomy: breakpoints sm 40rem / md 56rem / lg 72rem, containers page 72rem / narrow 44rem / form 28rem, fluid gutter, and section rhythm as <code>--layout-*</code> tokens; <code>.ds-container</code> variants, <code>.ds-section</code>, <code>.ds-grid</code> / <code>--auto</code>, and <code>.ds-stack</code> variants are the theme primitives. Do: one container per section with a full-bleed background on the outer section, mobile-first spans, gutter/section tokens for spacing. Don't: nest containers, use negative-margin breakouts, invent widths or device-named breakpoints, or override text measure with a container.</dd></div>
+        <div><dt>Typography — type.* tokens + theme.css</dt><dd>Anatomy: 8 roles (display / h1 / h2 / h3 / body / body-sm / caption / eyebrow) bundling family, weight, size, line-height, and tracking as <code>--type-&lt;role&gt;-*</code> vars; display/h1/h2 fluid <code>clamp()</code>, body fixed rem; measures <code>--measure-prose: 65ch</code> / <code>--measure-lede: 55ch</code>. Access via <code>.ds-type-*</code> + <code>.ds-measure-*</code> classes or <code>ds:text-&lt;role&gt;</code> utilities; semantic h1-h3 base styles carry their roles. Do: use role vars/classes and semantic heading levels (one h1, no skipped levels). Don't: hardcode font-size/line-height/tracking, or pick a heading tag for its visual size.</dd></div>
+        <div><dt>Button — ui/Button.astro</dt><dd>Anatomy: pill, label + optional icon, 2px ink border, hard offset shadow. States: hover swaps to the strong fill with paper text, active presses into the frame, focus-visible 2px strong ring, disabled 55%; <code>danger</code> (outline, <code>status-error-strong</code>/<code>status-error-soft</code>) is the destructive default and <code>danger-solid</code> (solid <code>status-error</code>) is final-confirm only. Do: use the link form for navigation. Don't: invent sizes or colors.</dd></div>
+        <div><dt>Loading states — ui/Button.astro (loading prop), ui/Spinner.astro, ui/Skeleton.astro, ui/Progress.astro</dt><dd>Anatomy: Button loading keeps the visible label and accessible name, replaces the leading icon with a currentColor spinner, sets aria-busy=true and disables activation (a link-style Button coerces to a disabled button); Spinner is a 2px hairline ring (sm/md/lg), decorative (aria-hidden) by default or role=status with a visually hidden label; Skeleton is static text lines, a block, or a circle in raised paper with hairline borders and never animates; Progress is a labelled progressbar track (aria-labelledby the visible label), aria-valuemin/max/now only when determinate, indeterminate omits value attributes, and no live region avoids announcement spam. Motion: spin runs calc(var(--motion-duration-slow) * 4), the indeterminate slide * 8, both token-derived with no raw milliseconds; prefers-reduced-motion stops every loop leaving a static ring or parked fill. Do: match Skeleton shapes to final content, keep labels visible, use Progress only for real values. Don't: use a Toast for loading, stack spinners, fake progress, or shimmer the Skeleton. See <code>docs/loading.md</code>. <a href="#lab-loading">Loading lab</a>.</dd></div>
         <div><dt>Card — ui/Card.astro</dt><dd>Anatomy: raised paper, 2px ink border, 12px radius, hard offset shadow, optional eyebrow/title. States: optional lift on hover. Do: one idea per card. Don't: nest cards.</dd></div>
-        <div><dt>Badge / Tag — ui/Badge.astro</dt><dd>Anatomy: pill + label, 2px ink border, hard offset shadow, optional leading icon for tags. States: static (no hover). Do: accent for status, neutral for counts. Don't: use badges as buttons.</dd></div>
-        <div><dt>Icon — ui/Icon.astro</dt><dd>Anatomy: bounded Phosphor set, inherits currentColor. States: none of its own. Do: pair with visible text. Don't: add icon packs.</dd></div>
-        <div><dt>Input / Textarea / Select — ui/</dt><dd>Anatomy: label, control, help or error. States: hover border, focus-visible ring, error border + message, disabled dim. Do: always render the label. Don't: use placeholder as the label.</dd></div>
+        <div><dt>Badge / Tag — ui/Badge.astro</dt><dd>Anatomy: pill + label, 2px ink border, hard offset shadow, optional leading icon for tags. States: static (no hover). Do: accent (brand coral) for emphasis, neutral for counts. Don't: use badges as buttons.</dd></div>
+        <div><dt>Icon — ui/Icon.astro</dt><dd>Anatomy: curated bounded set of 60 semantic names in six groups (Navigation 12; Actions &amp; controls 21; Content &amp; media 6; Connection &amp; account 10; Status &amp; feedback 7; Data &amp; commerce 4), single Regular weight, inherits currentColor through semantic tokens, size default 20 (ladder 14/16/18/20/24). States: none of its own. Decorative by default (aria-hidden); <code>label</code> makes a standalone icon role=img with aria-label; icon-only controls name the owning control (Button ariaLabel / Menu triggerLabel) with Tooltip and 44px targets. Do: pair with visible text, one consistent meaning per icon. Don't: add icon packs, mix weights, auto-label decorative icons, or carry status by icon or colour alone. See <code>docs/icons.md</code>. <a href="#lab-icons">Icons lab</a>.</dd></div>
+        <div><dt>Input / Textarea / Select — ui/</dt><dd>Anatomy: label, control, help or error. States: hover border, focus-visible ring, error border + message in <code>status-error-strong</code> (semantic status role), disabled dim. Do: always render the label. Don't: use placeholder as the label.</dd></div>
+        <div><dt>Checkbox / RadioGroup / Switch — ui/</dt><dd>Anatomy: native inputs on 44px label rows — a 20px checkbox box (check mark, or a dash in the native <code>indeterminate</code> state set by the component script), a 20px radio circle in a <code>fieldset</code>/<code>legend</code> stack with optional per-option descriptions, and a 44x24 switch track (label left, toggle right, role=switch on a native checkbox). States: hover border, checked accent fill with an ink mark/dot/knob, focus-visible 2px accent-strong ring, disabled dim, error border + message in <code>status-error-strong</code> linked via aria-describedby + aria-invalid (error replaces help). Do: full-row targets, persistent labels, fieldset/legend groups. Don't: build div checkboxes or button switches, use Switch for choices submitted with a Save button (use Checkbox), or rely on colour alone — shape and position state the value. See <code>docs/forms.md</code>. <a href="#lab-form-controls">Form controls lab</a>.</dd></div>
         <div><dt>Nav — ui/Nav.astro</dt><dd>Anatomy: semantic list of anchors. States: hover wash, active ink, current-page accent underline. Do: mark the current page. Don't: use for button actions.</dd></div>
-        <div><dt>Table — ui/Table.astro</dt><dd>Anatomy: caption, sortable header buttons, hairline rows. States: row hover, aria-sort on headers. Do: keep columns few. Don't: replace pagination with endless columns.</dd></div>
+        <div><dt>Mobile navigation — patterns/Header.astro</dt><dd>Responsive disclosure below 56rem: quiet hairline Menu/Close toggle (aria-expanded/aria-controls, 44px targets) opens an in-flow panel with stacked links (current page aria-current="page" on accent-soft/accent-strong bold) and the actions row below a hairline divider; desktop inline row unchanged at or above 56rem; no-JS fallback keeps links/actions visible with the toggle hidden; closes on Escape (focus returns), outside click, focusout, link activation, and breakpoint crossing; no focus trap, no scroll lock, no animations; ordinary nav/list/anchors, never role="menu". See docs/navigation.md. <a href="#lab-mobile-nav">Mobile navigation lab</a>.</dd></div>
+        <div><dt>Table — ui/Table.astro</dt><dd>Anatomy: caption, sortable header buttons, hairline rows inside a labelled focusable scroll region. States: row hover, aria-sort on the active header only, row selection with indeterminate select-all, row-action menus. Do: keep columns few, align quantitative columns end with tabular numerals, give rows stable ids. Don't: replace pagination with endless columns, turn rows into cards, or pin a sticky header by default. See <code>docs/table.md</code>. <a href="#lab-table">Tables lab</a>.</dd></div>
         <div><dt>Modal — ui/Modal.astro</dt><dd>Anatomy: native dialog, panel, close button. States: open/closed via platform. Do: trigger with data-modal-open. Don't: stack modals.</dd></div>
-        <div><dt>Tooltip — ui/Tooltip.astro</dt><dd>Anatomy: trigger + inverted bubble. States: hover/focus-within reveal, Escape dismisses. Do: keep text short. Don't: put interactive content inside.</dd></div>
+        <div><dt>Tooltip — ui/Tooltip.astro</dt><dd>Anatomy: non-focusable wrapper around a real interactive trigger (slot; Button/link/icon button) + inverted ink/paper bubble role=tooltip with unique id; script finds first focusable descendant, merges bubble id into its aria-describedby (preserves existing ids), no wrapper tabindex/tab stop; bubble plain text only, never focusable/interactive, wraps max-width 18rem. States: hover/focus-within reveal, hoverable bridge, persistent no timers, Escape dismisses without moving focus (dismissed state clears on focus/blur/pointer leave), reduced-motion instant; contrast paper on ink 14.24/15.72. Do: trigger has own accessible name, keep text supplementary/short. Don't: static text/disabled triggers, interactive content in bubble, move focus, nested focusable wrapper, timers; rich hover content → non-modal dialog/disclosure/popover.</dd></div>
+        <div><dt>Tabs — ui/Tabs.astro</dt><dd>Anatomy: tablist role + tab buttons (aria-selected, aria-controls, roving tabindex) + tabpanel (aria-labelledby, tabindex 0). States: selected punch pill + punch panel by default; quiet wrapper restores hairline active tab + quiet card; hover and focus-visible 2px ring; no disabled tabs. Keys: left/right arrows move and select (wrap), Home/End jump, Tab leaves to the panel; horizontal list ignores up/down arrows. Do: 2-6 short tabs, most-used first, heading in each panel. Don't: use tabs for side-by-side comparison, wrap tabs onto multiple rows. Narrow screens: single scrollable row with active tab auto-scrolled into view.</dd></div>
+        <div><dt>ThemeToggle — ui/ThemeToggle.astro</dt><dd>Anatomy: role=group (aria-label Theme) with three native buttons System/Light/Dark and aria-pressed on the active mode; quiet hairline segmented pill fixed in both voices (never role=switch for three states). States: system follows prefers-color-scheme and listens for OS changes; light/dark persist in localStorage key ds-theme; choosing System removes the key; storage errors caught; cross-tab storage sync; emits bubbling ds:theme-change with detail &#123; mode, theme &#125;; html.dark + data-theme-mode + meta color-scheme stay in sync; Base pre-paint inline script prevents FOUC. Do: header actions when space allows, settings, footer. Don't: use a two-state icon button (cannot return to System) or a native select for a compact control. <a href="#lab-theming">Theming lab</a>.</dd></div>
+        <div><dt>Accordion — ui/Accordion.astro</dt><dd>Anatomy: heading wraps a real button trigger (aria-expanded, aria-controls, title + right-aligned caret) + panel (role=region, aria-labelledby, hidden). States: collapsed/expanded; open title accent-strong + caret rotated 180deg; punch slabs default, quiet wrapper restores hairline slabs; focus-visible 2px ring. Motion: panel height grid-rows 0fr to 1fr on 250ms slow/ease-out, caret 100ms fast/ease-out; prefers-reduced-motion makes reveal/collapse instant. Independent panels (multiple open), all collapsed initially, no disabled sections. Keys: Enter/Space toggles (native button), Tab moves through triggers and open panel content; no arrow overrides. Do: clear descriptive headers, headingLevel prop (2-4, default 3) matching outline. Don't: hide content users need at a glance, use for complex nested hierarchies.</dd></div>
+        <div><dt>Breadcrumbs — patterns/Breadcrumbs.astro</dt><dd>Anatomy: nav landmark aria-label="Breadcrumb" + ordered list of ancestor links + decorative arrow-right separators (aria-hidden) + current page span with aria-current="page" (not a link). States: quiet chevron trail (no box framing), ancestor links muted hover accent-strong underline, current page accent-strong bold, focus-visible 2px ring; deep/narrow trails collapse middle ancestors into an ellipsis disclosure button (aria-expanded/aria-controls) with a hidden-links panel (Escape returns focus, outside click closes); single line never wraps; root + parent + current always visible; ResizeObserver + fonts.ready re-evaluate; maxVisible default 4. Do: use for deep hierarchies 3+ levels, start with Home, place above page title before main, keep labels short. Don't: use on flat sites or linear step journeys, show session history, link the current page, wrap onto multiple lines, use as primary nav.</dd></div>
+        <div><dt>Pagination — ui/Pagination.astro</dt><dd>Anatomy: nav landmark aria-label="Pagination" + ordered list; previous/next arrow links (rel prev/next, aria-label Previous/Next page) at the ends, real page links aria-label Page N, current page non-link span with aria-current="page" + punch accent pill (quiet wrapper: calm accent-soft/accent-strong hairline pill, still bold + aria-current, tint + weight not color-only), decorative aria-hidden ellipsis gaps. Truncation: max 7 slots — all pages when totalPages &lt;= 7; else first 1-5 + ellipsis + last, or first + ellipsis + last 5, or 1 + ellipsis + current-1 current current+1 + ellipsis + last; first/last always visible; never hide a single stray page; ellipsis is not interactive. Edge arrows: hidden on first (no Previous) / last (no Next). States: quiet paper-raised 40px hairline pills, hover accent-soft/accent-strong, focus-visible 2px ring, current punch active pill (accent fill, 2px ink border, 2px hard shadow, bold) — not color-only. Server-rendered real links, no JS; totalPages &lt;= 1 renders nothing. Do: use below data tables/search results where set size matters; keep labels clear. Don't: use for linear step flows or infinite feeds, link the current page, make ellipsis interactive, or use buttons for navigation.</dd></div>
+        <div><dt>Alert — ui/Alert.astro</dt><dd>Anatomy: labelled section (<code>aria-labelledby</code> title id, headingLevel 2/3/4 default 3) with a tinted status icon chip (decorative <code>aria-hidden</code>), visible title/body words, optional <code>actions</code> slot below the body, and optional 44px top-right dismiss (<code>aria-label="Dismiss alert"</code>). Tones: info (<code>status-info-soft</code> chip, accent-ink icon, ink title), success (<code>status-success-soft</code>, accent-ink, ink), warning (<code>status-warning-soft</code>, <code>status-warning-strong</code> icon/title), error (<code>status-error-soft</code>, <code>status-error-strong</code> icon/title); muted body always, never color-only. Punch paper frame default; <code>data-voice="quiet"</code> gives hairline/card-radius/no-shadow. No auto-dismiss timers and no transitions; dismiss hides the alert, dispatches bubbling <code>ds:alert-dismiss</code>, and moves focus to the next focusable or main fallback when focus was inside. Static alerts omit <code>role</code>; dynamic info/success may use <code>role="status"</code>, dynamic error/urgent warning may use <code>role="alert"</code> — never <code>role="alert"</code> by default. Do: one persistent message at a time with at most one primary action. Don't: use for transient Toast confirmations, full-page ErrorState failures, or field validation (use the form error summary and inline errors). <a href="#lab-alert">Alerts lab</a>.</dd></div>
+        <div><dt>Toast / status — ui/Toast.astro</dt><dd>Anatomy: singleton region rendered once per page with a stack plus persistent sr-only live announcers. Statuses: success uses a mint status-success-soft chip (alias of support-2-soft) with the check icon, a polite role=status announcement, and 5s auto-dismiss pausable on hover/focus; info uses a periwinkle status-info-soft chip (alias of support-1-soft) with the info icon, polite announcement, and 5s pausable auto-dismiss; error uses a status-error-soft chip with the warning icon, status-error-strong title, and a “Stays until dismissed” badge, an assertive role=alert announcement, and it persists until dismissed. The toast itself is paper-raised punch (2px ink border, 3px hard shadow) with a tinted chip; the close button is 2rem with aria-label Dismiss notification. Focus is never moved into the toast, and if the focused close button is removed, focus returns to the previously focused trigger while it is still connected. API: the ds:toast CustomEvent with detail status, title, message, and optional duration (0 persists); entry is slow/ease-out, exit is slow/ease-in, and reduced motion is instant. The stack sits bottom-right on desktop and bottom-center on narrow screens; render <code>&lt;Toast /&gt;</code> once per page. Do: use for lightweight confirmations (saved, copied, sent) and persistent errors with clear, concise text. Don't: use for field validation (keep it inline in Input/Textarea), for important time-sensitive or legal messages (use ErrorState or a banner), move focus into the toast, auto-dismiss errors, rely on color alone, use coral for errors, use status colors decoratively, or use coral for success/info.</dd></div>
+        <div><dt>Menu / dropdown — ui/Menu.astro</dt><dd>Anatomy: punch pill trigger (aria-haspopup=menu, aria-expanded, aria-controls) with a caret-down that rotates 180deg when open (quiet wrapper overrides the trigger to hairline/no shadow with active reset; overlay stays quiet hairline in both voices), or an iconOnly square trigger with the dots-three icon and a sr-only triggerLabel; quiet hairline overlay panel (hairline border, radius-card 8, soft shadow — overlays keep hairline precision) with role=menu labelled by the trigger; items are role=menuitem buttons at tabindex=-1 with min-height 40px, accent-soft background + accent-strong text + inset 2px ring on hover/focus; danger items take status-error-strong text (status-error-soft on hover/focus) behind a role=separator divider; disabled items use aria-disabled (focusable, not activatable) in muted text. Focus is roving real DOM focus (no aria-activedescendant) and items remain reachable in typeahead. Keys: click/Enter/Space/ArrowDown opens and focuses first, ArrowUp opens and focuses last, ArrowDown/Up wrap, Home/End jump, letter typeahead, Enter/Space activates an enabled item then closes and returns focus to the trigger while dispatching the ds:menu-select CustomEvent with id and label detail, Escape closes and returns focus to the trigger, Tab closes and lets focus move on, outside click closes; there is no focus trap beyond the menu model, lists are flat (no submenus or horizontal arrow keys in v1.2), and opening one menu closes any other. Props: items (id, label, disabled, danger, separatorBefore), triggerLabel, iconOnly, align start/end. Motion: open slow/ease-out, close slow/ease-in, fast/ease-out caret and hover, instant under reduced motion. Actions only — site-navigation link lists use disclosure/nav, and items never nest inputs, checkboxes, or secondary controls. Do: table-row overflow, toolbar-more, and account/action lists with clear verb labels, separators, and aria-disabled. Don't: use for site navigation, add submenus in v1.2, trap Tab, or skip Escape/return-focus.</dd></div>
         <div><dt>PageHeader — patterns/PageHeader.astro</dt><dd>Anatomy: eyebrow, display h1, lede, action slot. States: static. Do: one per page. Don't: skip the h1.</dd></div>
         <div><dt>Header / Footer — patterns/</dt><dd>Anatomy: sticky paper bar with Nav; hairline footer with small print. States: link hover/focus. Do: keep the header compact. Don't: add second nav rows.</dd></div>
-        <div><dt>AuthForm — patterns/AuthForm.astro</dt><dd>Anatomy: PageHeader + Card login. States: aria-live error summary on invalid submit. Do: keep email/password order. Don't: add fields without labels.</dd></div>
-        <div><dt>Empty / Error — patterns/</dt><dd>Anatomy: icon chip, headline, body, action slot. States: static (error uses role=alert). Do: offer the next action. Don't: add a second error hue.</dd></div>
-        <div><dt>Quiet voice — [data-voice="quiet"] (theme.css)</dt><dd>Opt-in wrapper restoring hairline borders and the soft shadow for wrapped Button, Card, and Badge. Do: wrap calm sections. Don't: mix voices inside one card.</dd></div>
-        <div><dt>Breakout — demo/Breakout.astro (quarantined)</dt><dd>Gated by PUBLIC_DS_BREAKOUT="1"; default renders nothing. Never imported by core components.</dd></div>
+        <div><dt>AuthForm — patterns/AuthForm.astro</dt><dd>Anatomy: PageHeader + Card login at the form container width; a unique form id (generated suffix when omitted) with derived field and error ids; labels Email address / Password with required asterisk, the “All fields are required.” note, and autocomplete tokens; the form carries <code>novalidate</code> + native constraints with submit-only validation. States: error summary <code>role=group</code> + <code>aria-labelledby</code> + <code>tabindex=-1</code>, heading “There is a problem”, linked error list (<code>status-error-soft</code> background, <code>status-error-strong</code> text/border, <code>accent-strong</code> focus ring), no live-alert role; focus moves to the summary on invalid submit and on a visible server error, and summary links focus their fields; per-field inline errors linked via <code>aria-invalid</code> + <code>aria-describedby</code>, cleared on edit, wording identical to the summary — exact messages: “Enter an email address.”, “Enter an email address in the format name@example.com.”, “Enter your password.”; generic server auth failure via the <code>error</code> prop (“We could not sign you in with those details.”); the optional <code>email</code> value repopulates the submitted email (password never repopulated). Do: keep labels + the visible required note, submit-only validation, and the generic server credential failure. Don't: use a live-alert role plus focus (double announcement), validate while typing or before submit, reveal whether the email exists, disable submit, or skip labels/required markers.</dd></div>
+        <div><dt>Empty / Error — patterns/</dt><dd>Anatomy: icon chip, headline, body, action slot. States: static; ErrorState announces only when live is set. Do: offer the next action. Don't: rely on color alone — pair status-error chip/title with icon + visible status word, and don't use status colors decoratively.</dd></div>
+        <div><dt>Motion — tokens/tokens.json + theme.css</dt><dd>Anatomy: fast 100ms / base 150ms / slow 250ms durations, ease-out cubic-bezier(0.2, 0, 0, 1), ease-in cubic-bezier(0.3, 0, 1, 1). States: hover-to-play and click-to-replay samples in the lab, frozen under prefers-reduced-motion. Do: pick the duration by job — fast for micro feedback, base for lift/press, slow for reveals. Don't: hardcode durations, auto-loop motion, or use ease-in for entrances.</dd></div><div><dt>Quiet voice — [data-voice='quiet'] (theme.css)</dt><dd>Covers Button, Card, Badge, Tabs, Accordion, Menu trigger, and Pagination current page; component-voice override only (border width/shadow/radius, plus active Pagination tint/text), not a theme/mode/tokens change; inherits to descendants, nested quiet wrappers are harmless no-ops, no nested un-quiet reset, one voice per region. Fixed punch exceptions: Toast and skip link. Fields/overlays/tables/nav keep hairline precision in both voices. Do: wrap calm sections, one voice per region. Don't: mix voices inside one card, expect nested un-quiet reset, or add punch exceptions without documenting them.</dd></div>
+        <div><dt>Skip link / focus order — layouts/Base.astro + theme.css</dt><dd>Anatomy: first element in body, punch pill revealed on focus, target <code>&lt;main id="main-content" tabindex="-1"&gt;</code>. States: off-screen (transform) at rest, visible pill with 2px strong ring on focus. Do: render tabindex="-1" on main, keep DOM order = visual order, rely on scroll-padding-top for sticky-header clearance. Don't: hide it with display:none, use positive tabindex, or remove the focus ring.</dd></div>
+        <div><dt>Density — DESIGN.md + recipe</dt><dd>No compact mode, no density tokens, no size variants: Tailwind default 4px spacing scale. Recipe: data-voice="quiet" wrapper for dense Card/Button/Badge clusters, tabular numerals right-aligned with consistent decimals, targets ≥24×24 AA (aim 44×44 touch). Do: quiet dense clusters + tabular right-aligned numbers + comfortable targets. Don't: add compact density variants or shrink controls below 24×24.</dd></div>
+        <div><dt>Brand &amp; metadata — public/ + layouts/Base.astro</dt><dd>Anatomy: punch dot tile (paper tile, ink keyline, centred coral dot) shipped as local <code>public/</code> assets — adaptive favicon.svg, 32px favicon.ico, solid-paper 180 apple-touch-icon, manifest icons 192/512 plus maskable 512 in the central safe zone, and the 1200×630 editorial paper OG card (og-card.svg master, og-card.png raster). Base defaults: title/description/lang, absolute-only canonical + image URLs resolved via Astro.site (omitted when unconfigured, never relative/localhost), token-derived light/dark theme-color, OG/Twitter tags conditional on a resolved image, pre-paint theme script order preserved (no FOUC). Do: edit og-card.svg copy and re-render the PNG, keep unique titles/descriptions, set site or absolute URLs. Don't: recolour or stretch the mark, bake text into icons, or emit relative share URLs. See <code>docs/brand.md</code>. <a href="#lab-brand">Brand lab</a>.</dd></div>
+        <div><dt>Imagery — docs/imagery.md</dt><dd>Evidence over decoration: real photos, honest screenshots, and flat diagrams in quiet hairline frames (radius-card, no punch shadow). Ratios 16:9 hero or embed, 2:1 optional wide band, 3:2 photo default, 4:3 card, 1:1 avatar or thumbnail, with layout space reserved via width/height or aspect-ratio. Alt text by purpose (informative in two sentences or fewer, <code>alt=""</code> for decorative, destination for linked images), captions and credit below every informative figure, local AVIF/WebP under 500 KB, lazy below the fold, paired dark assets with identical alt. Do not use stock, AI-as-real, emoji, clip art, drawn people, text baked into images, watermarks, hotlinks, or autoplay. See <code>docs/imagery.md</code>. <a href="#lab-imagery">Imagery lab</a>.</dd></div><div><dt>Data visualization — docs/data-viz.md + data tokens</dt><dd>Categorical <code>data-1</code>, <code>data-2</code>, <code>data-3</code> in fixed order (max 3 series + Other via <code>data-neutral</code>) and sequential <code>data-seq-1</code> to <code>data-seq-4</code> low to high, all at 3:1 or better on paper and paper-raised (32 gated pairs in <code>scripts/contrast.mjs</code>). Status colors reserved for meaning, never series. Charts carry a takeaway title, direct labels plus a secondary encoding, a zero baseline, and a data table alternative (<code>role="img"</code> name/description, caption, <code>th scope</code> headers); interactive charts stay keyboard operable and nothing animates. See <code>docs/data-viz.md</code>. <a href="#lab-data-viz">Data visualization lab</a>.</dd></div><div><dt>Content primitives — ui/Avatar.astro, ui/Divider.astro, .ds-link + .ds-figure/.ds-media (theme.css), ui/Figure.astro</dt><dd>Avatar: quiet hairline circle for people / rounded square for entities, fixed sm 24 / md 32 / lg 40 / xl 48, accent-soft initials (first + last word) with photo cover and is-fallback initials, decorative hides from assistive technology, never interactive, no presence dot. Divider: 1px var(--border) hairline in both voices, native hr horizontal or role=separator vertical with aria-orientation=vertical, decorative aria-hidden, spacing from layout. Link: .ds-link utility (no Link component), always underlined accent-strong, 2px on hover/focus with the standing focus ring, visited same color, descriptive text, same window; Button for actions. Figure: semantic figure/figcaption, quiet hairline frame with radius-card and no shadow, required src/alt/width/height, ratios 16x9/2x1/3x2/4x3/1x1, fit cover/contain, caption plus Photo: credit below, lazy/async default. Do: keep captions sentence case and alt by purpose. Don't: make avatars buttons, bake divider margins, remove link underlines, or replace alt with a caption. See <code>docs/content-primitives.md</code>. <a href="#lab-content">Content primitives lab</a>.</dd></div><div><dt>Breakout — demo/Breakout.astro (quarantined)</dt><dd>Gated by PUBLIC_DS_BREAKOUT="1"; default renders nothing. Never imported by core components.</dd></div>
       </dl>
     </section>
   </main>
 
-  <Footer note="Design system v1.1 — original synthesis, MIT Phosphor icons." />
+  <script>document.querySelectorAll('[data-motion-replay]').forEach((button) => { button.addEventListener('click', () => { const sample = button.closest('[data-motion-sample]'); if (!sample) return; sample.classList.remove('is-playing'); void sample.offsetWidth; sample.classList.add('is-playing'); }); });</script>
+  <script>document.querySelectorAll('[data-toast-demo]').forEach((button) => { button.addEventListener('click', () => { const status = button.getAttribute('data-toast-demo') || 'info'; const messages = { success: { title: 'Changes saved', message: 'Your profile is up to date.' }, info: { title: 'Copied to clipboard', message: 'The link is ready to share.' }, error: { title: "Couldn't send invite", message: 'Check the email address and try again.' } }; const detail = { status, ...(messages[status] || messages.info) }; document.dispatchEvent(new CustomEvent('ds:toast', { detail })); }); });</script>
+  <script>document.addEventListener('ds:menu-select', (event) => { const status = document.querySelector('[data-menu-status]'); if (status) { const detail = event.detail || {}; status.textContent = 'Selected: ' + (detail.label || 'action'); } });</script><Footer note="Design system v1.3 — original synthesis, MIT Phosphor icons." />
 </Base>
 
 <style>
-  .ds-lab { max-width: 72rem; margin: 0 auto; padding: 0 1rem 4rem; display: grid; gap: 2.5rem; }
+  .ds-lab { max-width: var(--layout-container-page); margin: 0 auto; padding: 0 var(--layout-gutter) 4rem; display: grid; gap: 2.5rem; }
   .ds-lab__section { display: grid; gap: 1rem; align-content: start; }
-  .ds-lab__section h2 { margin: 0; font-size: 1.25rem; }
+  .ds-lab__section h2 { margin: 0; font-size: var(--type-h2-size); font-weight: var(--type-h2-weight); line-height: var(--type-h2-leading); letter-spacing: var(--type-h2-tracking); }
   .ds-lab__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
   .ds-lab__grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-  .ds-lab__note { margin: 0; font-size: 0.875rem; color: var(--muted); max-width: 44rem; }
+  .ds-lab__note { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); max-width: var(--measure-prose); }
+  .ds-lab__menu-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; width: min(24rem, 100%); min-width: 0; padding: 0.75rem 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
   .ds-lab__band { padding: 1.5rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-slab); background-color: var(--paper); }
   .ds-lab__swatches { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .ds-lab__swatch { padding: 0.5rem 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); font-size: 0.8125rem; }
+  .ds-lab__swatch { padding: 0.5rem 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
   .ds-lab__swatch--sm { border-radius: var(--radius-sm); }
   .ds-lab__swatch--card { border-radius: var(--radius-card); }
   .ds-lab__swatch--slab { border-radius: var(--radius-slab); }
   .ds-lab__swatch--pill { border-radius: var(--radius-pill); }
   .ds-lab__index { display: grid; gap: 1rem; margin: 0; }
   .ds-lab__index div { padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
-  .ds-lab__tiptext { font-weight: 600; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
   .ds-lab__quiet { display: grid; gap: 1rem; padding: 1.5rem; background-color: var(--paper); border: var(--border-hairline) dashed var(--border); border-radius: var(--radius-slab); }
   .ds-lab__chip {
     display: inline-flex;
@@ -271,7 +754,8 @@ const navItems = [
     gap: 0.375rem;
     padding: 0.625rem 1rem;
     border-radius: var(--radius-pill);
-    font-size: 0.8125rem;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
     border: var(--border-punch) solid var(--ink);
     box-shadow: 2px 2px 0 var(--ink);
   }
@@ -282,9 +766,119 @@ const navItems = [
   .ds-lab__chip--accent-soft { background-color: var(--accent-soft); color: var(--accent-strong); }
   .ds-lab__chip--s1-soft { background-color: var(--support-1-soft); color: var(--accent-ink); }
   .ds-lab__chip--s2-soft { background-color: var(--support-2-soft); color: var(--accent-ink); }
+  .ds-lab__chip--status-error { background-color: var(--status-error-soft); color: var(--status-error-strong); }
+  .ds-lab__chip--status-warning { background-color: var(--status-warning-soft); color: var(--status-warning-strong); }
+  .ds-lab__chip--status-success { background-color: var(--status-success-soft); color: var(--accent-ink); }
+  .ds-lab__chip--status-info { background-color: var(--status-info-soft); color: var(--accent-ink); }
+  .ds-lab__chip--status-error-solid { background-color: var(--status-error); color: var(--paper); }
   .ds-lab__index dt { font-weight: 700; margin-bottom: 0.375rem; }
-  .ds-lab__index dd { margin: 0; font-size: 0.875rem; color: var(--muted); }
+  .ds-lab__index dd { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-lab__motion-sample { display: grid; gap: 0.75rem; align-content: start; padding: 1rem; background-color: var(--paper-raised); border: var(--border-punch) solid var(--ink); border-radius: var(--radius-card); box-shadow: 3px 3px 0 var(--ink); }
+  .ds-lab__motion-sample p { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-lab__motion-track { padding: 0.25rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-pill); background-color: var(--paper); }
+  .ds-lab__motion-dot { display: block; width: 2rem; height: 2rem; border-radius: var(--radius-pill); background-color: var(--accent); border: var(--border-punch) solid var(--ink); }
+  .ds-lab__motion-dot--fast { transition: transform var(--motion-duration-fast) var(--motion-ease-out); }
+  .ds-lab__motion-dot--base { transition: transform var(--motion-duration-base) var(--motion-ease-out); }
+  .ds-lab__motion-dot--slow { transition: transform var(--motion-duration-slow) var(--motion-ease-out); }
+  .ds-lab__motion-dot--ease-in { transition: transform var(--motion-duration-base) var(--motion-ease-in); }
+  .ds-lab__motion-sample:hover .ds-lab__motion-dot--fast, .ds-lab__motion-sample:hover .ds-lab__motion-dot--base, .ds-lab__motion-sample:hover .ds-lab__motion-dot--slow { transform: translateX(7rem); }
+  .ds-lab__motion-sample.is-playing .ds-lab__motion-dot { transform: translateX(7rem); }
+  .ds-lab__motion-replay { justify-self: start; padding: 0.375rem 0.75rem; font-family: var(--font-body); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); font-weight: 600; color: var(--accent-ink); background-color: var(--accent); border: var(--border-punch) solid var(--ink); border-radius: var(--radius-pill); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; transition: transform var(--motion-duration-fast) var(--motion-ease-out), background-color var(--motion-duration-fast) var(--motion-ease-out); }
+  .ds-lab__motion-replay:hover { background-color: var(--accent-strong); color: var(--paper); }
+  .ds-lab__motion-replay:active { transform: translate(2px, 2px); box-shadow: none; }
+  .ds-lab__motion-replay:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-lab__skip-sample { display: inline-block; padding: 0.5rem 1rem; background-color: var(--paper-raised); color: var(--accent-strong); border: var(--border-punch) solid var(--ink); border-radius: var(--radius-pill); box-shadow: 3px 3px 0 var(--ink); font-weight: 700; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); text-decoration: none; outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-lab__table { width: 100%; border-collapse: collapse; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-lab__table caption { text-align: left; margin-bottom: 0.5rem; }
+  .ds-lab__table th, .ds-lab__table td { padding: 0.375rem 0.5rem; border-bottom: var(--border-hairline) solid var(--border); text-align: left; }
+  .ds-lab__num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ds-lab__type-demo { display: grid; gap: 1rem; }
+  .ds-lab__type-demo p { margin: 0; }
+  .ds-lab__measure-demo { margin: 0; }
+  .ds-lab__layout-demo { display: grid; gap: 1rem; padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) dashed var(--border); border-radius: var(--radius-card); }
+  .ds-lab__layout-bar { background-color: var(--accent-soft); border-radius: var(--radius-card); color: var(--accent-strong); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-lab__layout-bar p { margin: 0; padding-block: 0.5rem; }
+  .ds-lab__layout-cell { padding: 1rem; background-color: var(--paper); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-lab__layout-cell p { margin: 0; }
+  .ds-lab__span-8, .ds-lab__span-4 { grid-column: span 12; }
+  .ds-lab__rhythm { background-color: var(--paper); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__rhythm p { margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  /* 56rem = --layout-breakpoint-md (custom properties cannot be used in media queries). */
+  @media (min-width: 56rem) {
+    .ds-lab__span-8 { grid-column: span 8; }
+    .ds-lab__span-4 { grid-column: span 4; }
+  }
+  .ds-lab__alerts { display: grid; gap: 0.75rem; }
+  .ds-lab__icons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem; }
+  .ds-lab__icon { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.5rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); background-color: var(--paper-raised); color: var(--ink); font-family: var(--font-body); font-size: var(--type-caption-size); font-weight: 400; line-height: var(--type-caption-leading); letter-spacing: var(--type-caption-tracking); overflow-wrap: anywhere; }
+  .ds-lab__icon-glyph { display: inline-flex; flex: 0 0 auto; color: var(--accent-strong); }
+  .ds-lab__icon-group { display: grid; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .ds-lab__icon-group h3 { margin: 0; }
+  .ds-lab__theming { display: grid; gap: 0.75rem; justify-items: start; padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__controls { display: grid; align-content: start; gap: 0.5rem; padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__loading { display: grid; gap: 1rem; padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__narrow { max-width: 20rem; padding: 1rem; border: var(--border-hairline) dashed var(--border); border-radius: var(--radius-card); background-color: var(--paper); }
+  .ds-lab__toast-trigger { padding: 0.5rem 1rem; font-family: var(--font-body); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); font-weight: 600; color: var(--accent-ink); background-color: var(--accent); border: var(--border-punch) solid var(--ink); border-radius: var(--radius-pill); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform var(--motion-duration-base) var(--motion-ease-out), background-color var(--motion-duration-fast) var(--motion-ease-out), box-shadow var(--motion-duration-base) var(--motion-ease-out); }
+  .ds-lab__toast-trigger:hover { background-color: var(--accent-strong); color: var(--paper); transform: translateY(-1px); }
+  .ds-lab__toast-trigger:active { transform: translateY(0); box-shadow: none; }
+  .ds-lab__toast-trigger:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-lab__brand-marks { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+  .ds-lab__brand-marks img { max-width: 100%; height: auto; border-radius: var(--radius-sm); background-color: var(--paper); }
+  .ds-lab__brand-og { margin: 0; display: grid; gap: 0.5rem; }
+  .ds-lab__brand-og img { max-width: 100%; height: auto; border: var(--border-punch) solid var(--ink); border-radius: var(--radius-card); }
+  .ds-lab__ratios { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
+  .ds-lab__ratio { display: grid; place-items: center; width: 10rem; aspect-ratio: 3 / 2; padding: 0.5rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); color: var(--muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); text-align: center; }
+  .ds-lab__ratio--wide { width: 14rem; aspect-ratio: 16 / 9; }
+  .ds-lab__ratio--band { width: 14rem; aspect-ratio: 2 / 1; }
+  .ds-lab__ratio--card { width: 9rem; aspect-ratio: 4 / 3; }
+  .ds-lab__ratio--square { width: 7rem; aspect-ratio: 1 / 1; }
+  .ds-lab__image-figure { margin: 0; display: grid; gap: 0.5rem; padding: 0.75rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__image-diagram { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; padding: 1.25rem 0.75rem; }
+  .ds-lab__image-step { padding: 0.5rem 0.9rem; color: var(--ink); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); font-weight: 700; }
+  .ds-lab__image-step--1 { background-color: var(--accent-soft); }
+  .ds-lab__image-step--2 { background-color: var(--support-1-soft); }
+  .ds-lab__image-step--3 { background-color: var(--support-2-soft); }
+  .ds-lab__image-arrow { color: var(--muted); }
+  .ds-lab__dv-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0.5rem; }
+  .ds-lab__dv-swatch { display: block; min-height: 3rem; padding: 0.5rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__dv-swatch-label, .ds-lab__dv-step-label { display: inline-block; padding: 0.15rem 0.4rem; background-color: var(--paper-raised); color: var(--ink); border-radius: var(--radius-sm); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); font-weight: 700; }
+  .ds-lab__dv-swatch--data-1 { background-color: var(--data-1); }
+  .ds-lab__dv-swatch--data-2 { background-color: var(--data-2); }
+  .ds-lab__dv-swatch--data-3 { background-color: var(--data-3); }
+  .ds-lab__dv-swatch--neutral { background-color: var(--data-neutral); }
+  .ds-lab__dv-swatch--seq-1 { background-color: var(--data-seq-1); }
+  .ds-lab__dv-swatch--seq-2 { background-color: var(--data-seq-2); }
+  .ds-lab__dv-swatch--seq-3 { background-color: var(--data-seq-3); }
+  .ds-lab__dv-swatch--seq-4 { background-color: var(--data-seq-4); }
+  .ds-lab__dv-bars { display: grid; gap: 0.5rem; padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); }
+  .ds-lab__dv-bar-row { display: flex; align-items: center; gap: 0.75rem; }
+  .ds-lab__dv-bar-label { flex: 0 0 6.5rem; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ds-lab__dv-bar-fill { display: block; height: 1.25rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-sm); }
+  .ds-lab__dv-bar-fill--1 { background-color: var(--data-1); }
+  .ds-lab__dv-bar-fill--2 { background-color: var(--data-2); }
+  .ds-lab__dv-bar-fill--3 { background-color: var(--data-3); }
+  .ds-lab__dv-bar-fill--neutral { background-color: var(--data-neutral); }
+  .ds-lab__dv-seq { display: flex; gap: 2px; }
+  .ds-lab__dv-seq-step { flex: 1; padding: 0.6rem 0.25rem; text-align: center; border: var(--border-hairline) solid var(--border); }
+  .ds-lab__dv-seq-step--1 { background-color: var(--data-seq-1); }
+  .ds-lab__dv-seq-step--2 { background-color: var(--data-seq-2); }
+  .ds-lab__dv-seq-step--3 { background-color: var(--data-seq-3); }
+  .ds-lab__dv-seq-step--4 { background-color: var(--data-seq-4); }
+  .ds-lab__content-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: start; }
+  .ds-lab__avatar-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; }
+  .ds-lab__avatar-cell { display: grid; justify-items: center; gap: 0.25rem; text-align: center; font-size: var(--type-caption-size); line-height: var(--type-caption-leading); color: var(--muted); }
+  .ds-lab__avatar-pair { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-lab__avatar-pair strong { color: var(--ink); }
+  .ds-lab__divider-demo { display: grid; gap: 0.75rem; align-content: start; padding: 1rem; background-color: var(--paper-raised); border: var(--border-hairline) solid var(--border); border-radius: var(--radius-card); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--ink); }
+  .ds-lab__divider-demo h3 { margin: 0; font-size: var(--type-h3-size); font-weight: var(--type-h3-weight); line-height: var(--type-h3-leading); letter-spacing: var(--type-h3-tracking); }
+  .ds-lab__meta-row { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0.75rem; color: var(--muted); }
+  .ds-lab__link-demo { margin: 0; max-width: var(--measure-prose); font-size: var(--type-body-size); line-height: var(--type-body-leading); letter-spacing: var(--type-body-tracking); }
+  .ds-lab__content-figure { max-width: 36rem; }
+  .ds-lab__ratio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 0.5rem; align-items: start; }
+  .ds-lab__ratio-box { display: grid; place-items: center; padding: 0.5rem; background-color: var(--accent-soft); color: var(--accent-strong); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); font-weight: 700; text-align: center; }
   @media (prefers-reduced-motion: reduce) {
     .ds-lab, .ds-lab * { animation: none; }
+    .ds-lab__motion-dot { transition: none; transform: none; }
+    .ds-lab__toast-trigger { transition: none; transform: none; }
   }
 </style>

@@ -1,14 +1,23 @@
 ---
 // Button. Renders <a> when href is set, <button> otherwise.
-// Variants: primary (accent fill) / secondary (raised fill) / outline.
-// Sizes: sm / md / lg. Pill radius, 150ms lift/press, focus-visible ring.
+// Variants: primary (accent fill) / secondary (raised fill) / outline /
+// danger (status-error outline/soft) / danger-solid (status-error fill).
+// Danger is the outline/soft default; danger-solid is reserved for the
+// final confirmation step only — never the first destructive action.
+// Sizes: sm / md / lg. Pill radius, base-duration lift/press, focus-visible ring.
+// Loading: preserves the visible label and accessible name, replaces the
+// leading icon with a currentColor spinner, sets aria-busy="true", and
+// applies the effective disabled state (loading || disabled) so a native
+// button is disabled and a link with href renders a disabled button (the
+// same convention as disabled). Reduced motion stops the spinner animation,
+// leaving a static ring; a [data-voice="quiet"] wrapper is preserved.
 // Voice: punch by default (2px ink border, small hard offset shadow).
 // Wrap in [data-voice="quiet"] to restore hairlines and no shadow.
 // Primary hover pairs the strong fill with paper text so resting and
 // hover both pass AA in light and dark modes.
 import Icon, { type IconName } from './Icon.astro';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'danger-solid';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface Props {
@@ -17,8 +26,11 @@ export interface Props {
   href?: string;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
+  loading?: boolean;
   icon?: IconName;
   ariaLabel?: string;
+  class?: string;
+  [key: string]: unknown;
 }
 
 const {
@@ -27,22 +39,31 @@ const {
   href,
   type = 'button',
   disabled = false,
+  loading = false,
   icon,
   ariaLabel,
+  class: className,
+  ...restProps
 } = Astro.props;
 
-const cls = ['ds-btn', `ds-btn--${variant}`, `ds-btn--${size}`].join(' ');
-const Tag = href && !disabled ? 'a' : 'button';
+const { 'aria-label': restAriaLabel, ...rest } = restProps as Record<string, unknown>;
+
+const isDisabled = disabled || loading;
+const cls = ['ds-btn', `ds-btn--${variant}`, `ds-btn--${size}`, loading ? 'ds-btn--loading' : '', className].filter(Boolean).join(' ');
+const Tag = href && !isDisabled ? 'a' : 'button';
 ---
 <Tag
+  {...rest}
   class={cls}
   href={Tag === 'a' ? href : undefined}
   type={Tag === 'button' ? type : undefined}
-  disabled={Tag === 'button' ? disabled : undefined}
-  aria-disabled={Tag === 'a' && disabled ? 'true' : undefined}
-  aria-label={ariaLabel}
+  disabled={Tag === 'button' ? isDisabled : undefined}
+  aria-disabled={Tag === 'a' && isDisabled ? 'true' : undefined}
+  aria-busy={loading ? 'true' : undefined}
+  aria-label={ariaLabel ?? (restAriaLabel as string | undefined)}
 >
-  {icon && <Icon name={icon} size={size === 'sm' ? 14 : size === 'lg' ? 20 : 16} />}
+  {loading && <span class="ds-btn__spinner" aria-hidden="true"></span>}
+  {!loading && icon && <Icon name={icon} size={size === 'sm' ? 14 : size === 'lg' ? 20 : 16} />}
   <slot />
 </Tag>
 
@@ -57,19 +78,29 @@ const Tag = href && !disabled ? 'a' : 'button';
     box-shadow: 3px 3px 0 var(--ink);
     font-family: var(--font-body);
     font-weight: 600;
-    line-height: 1.25;
     cursor: pointer;
     text-decoration: none;
     transition:
-      transform var(--motion-duration) var(--motion-ease),
-      background-color var(--motion-duration) var(--motion-ease),
-      border-color var(--motion-duration) var(--motion-ease),
-      box-shadow var(--motion-duration) var(--motion-ease),
-      color var(--motion-duration) var(--motion-ease);
+      transform var(--motion-duration-base) var(--motion-ease-out),
+      background-color var(--motion-duration-fast) var(--motion-ease-out),
+      border-color var(--motion-duration-fast) var(--motion-ease-out),
+      box-shadow var(--motion-duration-base) var(--motion-ease-out),
+      color var(--motion-duration-fast) var(--motion-ease-out);
   }
-  .ds-btn--sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
-  .ds-btn--md { padding: 0.5625rem 1.125rem; font-size: 0.875rem; }
-  .ds-btn--lg { padding: 0.75rem 1.5rem; font-size: 1rem; }
+  .ds-btn__spinner {
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    border: var(--border-punch) solid currentColor;
+    border-top-color: transparent;
+    border-radius: var(--radius-pill);
+    animation: ds-btn-spin calc(var(--motion-duration-slow) * 4) linear infinite;
+  }
+  @keyframes ds-btn-spin { to { transform: rotate(360deg); } }
+
+  .ds-btn--sm { padding: 0.375rem 0.75rem; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-btn--md { padding: 0.5625rem 1.125rem; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); }
+  .ds-btn--lg { padding: 0.75rem 1.5rem; font-size: var(--type-body-size); line-height: var(--type-body-leading); }
 
   .ds-btn--primary {
     background-color: var(--accent);
@@ -83,7 +114,9 @@ const Tag = href && !disabled ? 'a' : 'button';
   }
   .ds-btn--primary:active,
   .ds-btn--secondary:active,
-  .ds-btn--outline:active {
+  .ds-btn--outline:active,
+  .ds-btn--danger:active,
+  .ds-btn--danger-solid:active {
     transform: translate(3px, 3px);
     box-shadow: 0 0 0 var(--ink);
   }
@@ -98,6 +131,13 @@ const Tag = href && !disabled ? 'a' : 'button';
   .ds-btn--outline { background-color: transparent; color: var(--accent-strong); border-color: var(--ink); }
   .ds-btn--outline:hover { background-color: var(--accent-soft); transform: translateY(-1px); }
 
+  /* Danger (outline/soft) is the default destructive action. Danger-solid
+     uses the status-error fill for the final confirmation step only. */
+  .ds-btn--danger { background-color: transparent; color: var(--status-error-strong); border-color: var(--status-error-strong); }
+  .ds-btn--danger:hover { background-color: var(--status-error-soft); color: var(--status-error-strong); transform: translateY(-1px); }
+  .ds-btn--danger-solid { background-color: var(--status-error); color: var(--paper); border-color: var(--ink); }
+  .ds-btn--danger-solid:hover { background-color: var(--status-error-strong); color: var(--paper); transform: translateY(-1px); }
+
   .ds-btn:focus-visible {
     outline: 2px solid var(--accent-strong);
     outline-offset: 2px;
@@ -110,5 +150,6 @@ const Tag = href && !disabled ? 'a' : 'button';
   }
   @media (prefers-reduced-motion: reduce) {
     .ds-btn, .ds-btn:hover, .ds-btn:active { transition: none; transform: none; }
+    .ds-btn__spinner { animation: none; }
   }
 </style>

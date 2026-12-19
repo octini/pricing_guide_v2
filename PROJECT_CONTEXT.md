@@ -57,7 +57,7 @@ scripts/
   07b_variant_consistency.py → output/variant_consistency_report.csv
   09_enforce_floors.py       → floor enforcement (uses src/constants.EXPENSIVE_ARMOR_BASES)
   10_generate_output.py      → output/pricing_guide.xlsx + .csv (generic exclusion + dedupe)
-  11_generate_html.py        → HTML output
+  11_generate_html.py        → Counter & Ledger root site (index.html, items-data.js, items-desc.js; assets at repo root)
 ```
 
 Scripts 01–11 are stable entry points — docs/issues reference them by number; do not renumber.

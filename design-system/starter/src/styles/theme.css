@@ -1,0 +1,655 @@
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/inter/index.css";
+@import "../../dist/tokens.css";
+@import "tailwindcss" prefix(ds);
+
+/* Class-based dark mode: .dark on <html> flips the semantic aliases. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Single @theme authority. Every entry aliases a generated token var, so
+ * tokens/tokens.json stays the only source of truth. Prefixed utilities:
+ * ds:bg-paper, ds:text-ink, ds:border-border, ds:bg-accent,
+ * ds:bg-support-1, ds:bg-support-2, ds:rounded-card…
+ */
+@theme {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  /* Portfolio trio supports. Solid fills pair with --color-accent-ink;
+     soft tints pair with --color-accent-ink in both modes. */
+  --color-support-1: var(--support-1);
+  --color-support-1-soft: var(--support-1-soft);
+  --color-support-2: var(--support-2);
+  --color-support-2-soft: var(--support-2-soft);
+
+  /* Semantic status roles (meaning only, never brand/decorative).
+     Error/warning use dedicated ramps; success/info alias support softs. */
+  --color-status-error-soft: var(--status-error-soft);
+  --color-status-error-strong: var(--status-error-strong);
+  --color-status-error: var(--status-error);
+  --color-status-warning-soft: var(--status-warning-soft);
+  --color-status-warning-strong: var(--status-warning-strong);
+  --color-status-success-soft: var(--status-success-soft);
+  --color-status-info-soft: var(--status-info-soft);
+
+  /* Data-viz roles (trio-derived; charts only; ≥3:1 on paper + raised). */
+  /* Status colors stay meaning-only and are never data series; data roles
+     are used in fixed order (data-1, data-2, data-3, then data-neutral). */
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-neutral: var(--data-neutral);
+  --color-data-seq-1: var(--data-seq-1);
+  --color-data-seq-2: var(--data-seq-2);
+  --color-data-seq-3: var(--data-seq-3);
+  --color-data-seq-4: var(--data-seq-4);
+
+  --radius-sm: var(--radius-sm);
+  --radius-card: var(--radius-card);
+  --radius-punch: var(--radius-punch);
+  --radius-slab: var(--radius-slab);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-soft: var(--shadow-soft);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+
+  /* Role-based typography: ds:text-<role> utilities alias the generated
+     --type-<role>-* vars from tokens. Body roles are fixed rem; display,
+     h1, and h2 sizes are fluid clamps. */
+  --text-display: var(--type-display-size);
+  --text-display--line-height: var(--type-display-leading);
+  --text-display--letter-spacing: var(--type-display-tracking);
+  --text-display--font-weight: var(--type-display-weight);
+  --text-h1: var(--type-h1-size);
+  --text-h1--line-height: var(--type-h1-leading);
+  --text-h1--letter-spacing: var(--type-h1-tracking);
+  --text-h1--font-weight: var(--type-h1-weight);
+  --text-h2: var(--type-h2-size);
+  --text-h2--line-height: var(--type-h2-leading);
+  --text-h2--letter-spacing: var(--type-h2-tracking);
+  --text-h2--font-weight: var(--type-h2-weight);
+  --text-h3: var(--type-h3-size);
+  --text-h3--line-height: var(--type-h3-leading);
+  --text-h3--letter-spacing: var(--type-h3-tracking);
+  --text-h3--font-weight: var(--type-h3-weight);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-leading);
+  --text-body--letter-spacing: var(--type-body-tracking);
+  --text-body--font-weight: var(--type-body-weight);
+  --text-body-sm: var(--type-body-sm-size);
+  --text-body-sm--line-height: var(--type-body-sm-leading);
+  --text-body-sm--letter-spacing: var(--type-body-sm-tracking);
+  --text-body-sm--font-weight: var(--type-body-sm-weight);
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-leading);
+  --text-caption--letter-spacing: var(--type-caption-tracking);
+  --text-caption--font-weight: var(--type-caption-weight);
+  --text-eyebrow: var(--type-eyebrow-size);
+  --text-eyebrow--line-height: var(--type-eyebrow-leading);
+  --text-eyebrow--letter-spacing: var(--type-eyebrow-tracking);
+  --text-eyebrow--font-weight: var(--type-eyebrow-weight);
+
+  /* Measure caps as ds:max-w-prose / ds:max-w-lede utilities. */
+  --container-prose: var(--measure-prose);
+  --container-lede: var(--measure-lede);
+
+  /* Layout breakpoints (content-driven) mirror the --layout-breakpoint-*
+     tokens. Literal values are required here: Tailwind emits them into
+     media queries, where CSS custom properties cannot be used (and the
+     lightningcss minifier rejects var() there). Keep these in step with
+     the layout.breakpoint group in tokens/tokens.json. */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 56rem;
+  --breakpoint-lg: 72rem;
+
+  --ease-out: var(--motion-ease-out);
+  --ease-in: var(--motion-ease-in);
+}
+
+@layer base {
+  /* Native color-scheme follows the theme mode: Base updates the meta
+     content (light dark for System, light/dark explicit), and these
+     rules map it onto native controls/scrollbars before any paint.
+     Token flipping still happens only via the .dark class. */
+  :root {
+    color-scheme: light dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    /* Sticky header (~3.5rem) clearance so focused targets are not
+       hidden under it when jumped to (WCAG 2.4.11 Focus Not Obscured, C43). */
+    scroll-padding-top: 5rem;
+  }
+
+  /* Skip-link target receives programmatic focus; no ring needed on main. */
+  #main-content:focus {
+    outline: none;
+  }
+
+  /* Role-based heading styles: semantic levels keep their role sizes;
+     display is a class, not a heading level. */
+  h1 {
+    font-family: var(--font-display);
+    font-size: var(--type-h1-size);
+    font-weight: var(--type-h1-weight);
+    line-height: var(--type-h1-leading);
+    letter-spacing: var(--type-h1-tracking);
+    text-wrap: balance;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: var(--type-h2-size);
+    font-weight: var(--type-h2-weight);
+    line-height: var(--type-h2-leading);
+    letter-spacing: var(--type-h2-tracking);
+    text-wrap: balance;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--type-h3-size);
+    font-weight: var(--type-h3-weight);
+    line-height: var(--type-h3-leading);
+    letter-spacing: var(--type-h3-tracking);
+    text-wrap: balance;
+  }
+  .ds-display {
+    font-family: var(--font-display);
+    font-size: var(--type-display-size);
+    font-weight: var(--type-display-weight);
+    line-height: var(--type-display-leading);
+    letter-spacing: var(--type-display-tracking);
+    text-wrap: balance;
+  }
+}
+
+/*
+ * Lift/press feedback. Uses the base duration + ease-out pair from the
+ * bounded v1.2 motion scale in tokens.json.
+ * Reduced-motion fallback is mandatory wherever .ds-lift is used.
+ */
+@layer components {
+  .ds-lift {
+    transition:
+      transform var(--motion-duration-base) var(--motion-ease-out),
+      box-shadow var(--motion-duration-base) var(--motion-ease-out);
+  }
+
+  .ds-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .ds-lift:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+
+  /*
+   * Layout primitives. Containers center content at the page/narrow/form
+   * widths with the fluid gutter as inline padding; section rhythm owns
+   * vertical padding; grid is 12 fluid columns (the auto variant fits
+   * cards); stack spaces children vertically. One container per section,
+   * never nested — full-bleed backgrounds go on the outer section.
+   */
+  .ds-container {
+    width: 100%;
+    max-width: var(--layout-container-page);
+    margin-inline: auto;
+    padding-inline: var(--layout-gutter);
+  }
+  .ds-container--narrow { max-width: var(--layout-container-narrow); }
+  .ds-container--form { max-width: var(--layout-container-form); }
+  .ds-container--full { max-width: none; }
+  .ds-section { padding-block: var(--layout-section); }
+  .ds-section--compact { padding-block: var(--layout-section-compact); }
+  .ds-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--layout-gutter);
+  }
+  .ds-grid--auto { grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+  .ds-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-stack-gap, 1rem);
+  }
+  .ds-stack--sm { --layout-stack-gap: 0.5rem; }
+  .ds-stack--lg { --layout-stack-gap: 1.5rem; }
+  .ds-stack--xl { --layout-stack-gap: 2rem; }
+
+  /*
+   * Semantic type-role classes + measures. Components layer outranks
+   * base element styles, so a role class wins when applied to any
+   * element. No margin resets: consumers keep their own spacing.
+   */
+  .ds-type-display {
+    font-family: var(--font-display);
+    font-size: var(--type-display-size);
+    font-weight: var(--type-display-weight);
+    line-height: var(--type-display-leading);
+    letter-spacing: var(--type-display-tracking);
+    text-wrap: balance;
+  }
+  .ds-type-h1 {
+    font-family: var(--font-display);
+    font-size: var(--type-h1-size);
+    font-weight: var(--type-h1-weight);
+    line-height: var(--type-h1-leading);
+    letter-spacing: var(--type-h1-tracking);
+    text-wrap: balance;
+  }
+  .ds-type-h2 {
+    font-family: var(--font-display);
+    font-size: var(--type-h2-size);
+    font-weight: var(--type-h2-weight);
+    line-height: var(--type-h2-leading);
+    letter-spacing: var(--type-h2-tracking);
+    text-wrap: balance;
+  }
+  .ds-type-h3 {
+    font-family: var(--font-display);
+    font-size: var(--type-h3-size);
+    font-weight: var(--type-h3-weight);
+    line-height: var(--type-h3-leading);
+    letter-spacing: var(--type-h3-tracking);
+    text-wrap: balance;
+  }
+  .ds-type-body {
+    font-family: var(--font-body);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-body-leading);
+    letter-spacing: var(--type-body-tracking);
+  }
+  .ds-type-body-sm {
+    font-family: var(--font-body);
+    font-size: var(--type-body-sm-size);
+    font-weight: var(--type-body-sm-weight);
+    line-height: var(--type-body-sm-leading);
+    letter-spacing: var(--type-body-sm-tracking);
+  }
+  .ds-type-caption {
+    font-family: var(--font-body);
+    font-size: var(--type-caption-size);
+    font-weight: var(--type-caption-weight);
+    line-height: var(--type-caption-leading);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  .ds-type-eyebrow {
+    font-family: var(--font-body);
+    font-size: var(--type-eyebrow-size);
+    font-weight: var(--type-eyebrow-weight);
+    line-height: var(--type-eyebrow-leading);
+    letter-spacing: var(--type-eyebrow-tracking);
+    text-transform: uppercase;
+  }
+  .ds-measure-prose { max-width: var(--measure-prose); }
+  .ds-measure-lede { max-width: var(--measure-lede); }
+
+  /*
+   * Prose read mode. Fixed quiet editorial voice: hairlines, soft
+   * surfaces, and no punch borders or shadows inside prose — in both
+   * voices (read mode remains quiet in both voices; no new quiet
+   * tokens). Text children cap at the prose measure; wide blocks
+   * (pre, figure, table) may use the full reading column. All type
+   * comes from --type-* roles, except inline code at a relative
+   * 0.9em size.
+   */
+  .ds-prose {
+    font-family: var(--font-body);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-body-leading);
+    letter-spacing: var(--type-body-tracking);
+    color: var(--ink);
+  }
+  .ds-prose > :is(h2, h3, h4, p, ul, ol, blockquote, hr) { max-width: var(--measure-prose); }
+  .ds-prose > :is(pre, figure, .ds-tablewrap, table) { max-width: 100%; }
+  .ds-prose > :first-child { margin-block-start: 0; }
+  .ds-prose h2 {
+    font-family: var(--font-display);
+    font-size: var(--type-h2-size);
+    font-weight: var(--type-h2-weight);
+    line-height: var(--type-h2-leading);
+    letter-spacing: var(--type-h2-tracking);
+    color: var(--ink);
+    margin-block: 2rem 0.5rem;
+    max-width: var(--measure-prose);
+  }
+  .ds-prose h3 {
+    font-family: var(--font-display);
+    font-size: var(--type-h3-size);
+    font-weight: var(--type-h3-weight);
+    line-height: var(--type-h3-leading);
+    letter-spacing: var(--type-h3-tracking);
+    color: var(--ink);
+    margin-block: 1.5rem 0.375rem;
+    max-width: var(--measure-prose);
+  }
+  .ds-prose h4 {
+    font-family: var(--font-display);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-body-weight);
+    line-height: var(--type-body-leading);
+    letter-spacing: var(--type-body-tracking);
+    color: var(--ink);
+    margin-block: 1.5rem 0.375rem;
+    max-width: var(--measure-prose);
+  }
+  .ds-prose :is(h2, h3, h4)[id] { scroll-margin-top: 5rem; }
+  .ds-prose > :is(p, ul, ol, blockquote, pre, figure, .ds-tablewrap, table) { margin-block: 0 1.25rem; }
+  .ds-prose p { max-width: var(--measure-prose); }
+  .ds-prose ul,
+  .ds-prose ol {
+    padding-inline-start: 1.5rem;
+    display: grid;
+    gap: 0.375rem;
+    max-width: var(--measure-prose);
+  }
+  .ds-prose ul ul,
+  .ds-prose ul ol,
+  .ds-prose ol ul,
+  .ds-prose ol ol { margin-block: 0.375rem 0; }
+  .ds-prose a {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+  }
+  .ds-prose a:hover { text-decoration-thickness: 2px; }
+  .ds-prose a:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .ds-prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background-color: var(--paper-raised);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.125em 0.3em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .ds-prose pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background-color: var(--paper-raised);
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 1rem;
+    overflow-x: auto;
+    max-width: 100%;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    letter-spacing: var(--type-body-sm-tracking);
+    color: var(--ink);
+  }
+  .ds-prose pre code {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+  .ds-prose pre:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-prose blockquote {
+    margin-block: 0 1.25rem;
+    padding-inline-start: 1rem;
+    border-inline-start: var(--border-hairline) solid var(--border);
+    color: var(--ink);
+    max-width: var(--measure-prose);
+  }
+  .ds-prose blockquote p { margin-block: 0; }
+  .ds-prose figure { margin-block: 0 1.25rem; max-width: 100%; }
+  .ds-prose figure img,
+  .ds-prose figure svg,
+  .ds-prose figure [role="img"] { max-width: 100%; height: auto; }
+  .ds-prose figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    letter-spacing: var(--type-body-sm-tracking);
+  }
+  .ds-prose hr {
+    border: none;
+    border-top: var(--border-hairline) solid var(--border);
+    margin-block: 1.5rem;
+    max-width: var(--measure-prose);
+  }
+  .ds-prose table { width: 100%; border-collapse: collapse; }
+  .ds-prose th,
+  .ds-prose td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: var(--border-hairline) solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .ds-prose th { font-weight: 700; }
+  .ds-prose .ds-tablewrap { max-width: 100%; }
+
+  /*
+   * Content primitives. Link is a CSS utility class, not a component:
+   * .ds-link is always underlined so color never travels alone, the
+   * underline thickens on hover and focus, and focus-visible takes the
+   * standing 2px accent-strong ring. Visited keeps the same color.
+   * Figures and media share one quiet treatment in both voices: a 1px
+   * hairline frame in var(--border), card radius, overflow hidden, and
+   * paper-raised ground, with no shadow. Ratio classes reserve space
+   * before the image loads; cover fills the frame, contain keeps
+   * diagrams whole. Prose figure styles above stay untouched.
+   */
+  .ds-link {
+    color: var(--accent-strong);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-skip-ink: auto;
+    border-radius: var(--radius-sm);
+  }
+  .ds-link:visited { color: var(--accent-strong); }
+  .ds-link:hover { text-decoration-thickness: 2px; }
+  .ds-link:focus-visible {
+    text-decoration-thickness: 2px;
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-figure { margin: 0; max-width: 100%; }
+  .ds-figure__frame,
+  .ds-media {
+    display: block;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--paper-raised);
+  }
+  .ds-media__img { display: block; width: 100%; height: auto; }
+  .ds-media--16x9 { aspect-ratio: 16 / 9; }
+  .ds-media--2x1 { aspect-ratio: 2 / 1; }
+  .ds-media--3x2 { aspect-ratio: 3 / 2; }
+  .ds-media--4x3 { aspect-ratio: 4 / 3; }
+  .ds-media--1x1 { aspect-ratio: 1 / 1; }
+  :is(.ds-media--16x9, .ds-media--2x1, .ds-media--3x2, .ds-media--4x3, .ds-media--1x1) > .ds-media__img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .ds-media--contain > .ds-media__img { object-fit: contain; }
+  .ds-figure__caption {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  .ds-figure__text { display: block; }
+  .ds-figure__credit { display: block; margin-top: 0.25rem; }
+
+  /*
+   * Skip link (Base layout, first focusable element). Hidden off-screen
+   * with a transform — never display:none / visibility:hidden, so it stays
+   * in the tab order — and revealed as a punch pill on focus. No transition:
+   * instant appearance is reduced-motion safe by construction.
+   */
+  .ds-skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 30;
+    transform: translateY(calc(-100% - 1.5rem));
+    padding: 0.5rem 1rem;
+    background-color: var(--paper-raised);
+    color: var(--accent-strong);
+    border: var(--border-punch) solid var(--ink);
+    border-radius: var(--radius-pill);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-weight: 700;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    text-decoration: none;
+  }
+
+  .ds-skip-link:focus {
+    transform: translateY(0);
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+
+  /*
+   * QUIET voice (opt-in). Punch is the default component voice on
+   * Button, Card, Badge, Tabs, Accordion, Menu trigger, Pagination
+   * current page, and Alert. Quiet is a component-voice override
+   * (border width/shadow/radius only), not a theme/mode/tokens
+   * change; it inherits to all descendants, nested quiet wrappers
+   * are harmless no-ops, there is no nested un-quiet reset, and
+   * there is one voice per region — if a child must stay punch,
+   * place it outside the wrapper or do not wrap the parent.
+   * Fixed exceptions stay punch in both voices: Toast (page-level
+   * singleton punch overlay) and the skip link (focus affordance
+   * punch pill). Fields, overlays, tables, nav, Breadcrumbs, and
+   * EmptyState/ErrorState/AuthForm already keep hairline precision
+   * in both voices. This block touches only the punch components:
+   * Button, Card, Badge, Tabs, Accordion, Menu trigger, Pagination
+   * current page, and Alert. The quiet Pagination current pill keeps its bold
+   * weight and aria-current; the active page reads by tint + weight,
+   * not color alone.
+   */
+  [data-voice="quiet"] .ds-btn {
+    border-width: var(--border-hairline);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-btn--primary { border-color: transparent; }
+  [data-voice="quiet"] .ds-btn--secondary { border-color: var(--border); }
+  [data-voice="quiet"] .ds-btn--outline { border-color: var(--accent-strong); }
+  [data-voice="quiet"] .ds-btn--danger { border-color: var(--status-error-strong); }
+  [data-voice="quiet"] .ds-btn--danger-solid { border-color: transparent; }
+  [data-voice="quiet"] .ds-btn--primary:active,
+  [data-voice="quiet"] .ds-btn--secondary:active,
+  [data-voice="quiet"] .ds-btn--outline:active,
+  [data-voice="quiet"] .ds-btn--danger:active,
+  [data-voice="quiet"] .ds-btn--danger-solid:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-card {
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-alert {
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-badge {
+    border-width: var(--border-hairline);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-badge--accent { border-color: transparent; }
+  [data-voice="quiet"] .ds-badge--neutral { border-color: var(--border); }
+  [data-voice="quiet"] .ds-badge--outline { border-color: var(--accent-strong); }
+  [data-voice="quiet"] .ds-tabs .ds-tabs__tab[aria-selected="true"] {
+    border-width: var(--border-hairline);
+    border-color: var(--border);
+    background-color: var(--paper-raised);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-tabs .ds-tabs__tab[aria-selected="false"] { color: var(--muted); }
+  [data-voice="quiet"] .ds-tabs .ds-tabs__tab[aria-selected="false"]:hover {
+    background-color: var(--paper-raised);
+    color: var(--ink);
+  }
+  [data-voice="quiet"] .ds-tabs .ds-tabs__panel {
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+  [data-voice="quiet"] .ds-acc .ds-acc__item {
+    border: var(--border-hairline) solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-acc .ds-acc__trigger:hover {
+    background-color: var(--paper);
+  }
+  [data-voice="quiet"] .ds-menu .ds-menu__trigger {
+    border-width: var(--border-hairline);
+    border-color: var(--border);
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-menu .ds-menu__trigger:active {
+    transform: none;
+    box-shadow: none;
+  }
+  [data-voice="quiet"] .ds-pagination .ds-pagination__page--current {
+    background-color: var(--accent-soft);
+    color: var(--accent-strong);
+    border-width: var(--border-hairline);
+    border-color: var(--accent-strong);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Safety net: zero the motion durations globally. Per-component
+     transition/transform guards are still required. */
+  :root,
+  .dark {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+    --motion-duration-slow: 0ms;
+  }
+
+  .ds-lift,
+  .ds-lift:hover,
+  .ds-lift:active {
+    transition: none;
+    transform: none;
+  }
+}

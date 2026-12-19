@@ -1,0 +1,238 @@
+---
+// Accordion primitive. APG heading + button disclosure pattern with
+// independent panels (multiple may be open at once), punch default voice
+// plus the [data-voice="quiet"] wrapper override in theme.css. Panels
+// expand via an animated height (grid-template-rows on the slow /
+// ease-out motion pair); under prefers-reduced-motion the reveal and
+// collapse are instant (CSS guard plus the JS matchMedia branch below).
+// This file ships a framework-free progressive-enhancement script scoped
+// per root, so multiple Accordion instances on one page work
+// independently. Island contract (framework renderer):
+// <Accordion client:load ... />.
+// Panels are static named slots from the consumer (dynamic slot names
+// are not supported in Astro): <div slot="included">...</div> keyed by
+// item.id. All items start collapsed; sections are never disabled.
+import Icon from './Icon.astro';
+
+export interface AccordionItem {
+  id: string;
+  title: string;
+}
+
+export interface Props {
+  items: AccordionItem[];
+  headingLevel?: 2 | 3 | 4;
+}
+
+const { items, headingLevel = 3 } = Astro.props;
+
+const uid = 'ds-acc-' + Math.random().toString(36).slice(2, 8);
+
+const Heading = ('h' + headingLevel) as 'h2' | 'h3' | 'h4';
+
+const panels = await Promise.all(
+  items.map(async (item) => ({
+    id: item.id,
+    html: Astro.slots.has(item.id) ? await Astro.slots.render(item.id) : '',
+  }))
+);
+---
+<div class="ds-acc" data-ds-accordion>
+  {
+    items.map((item, i) => (
+      <div class="ds-acc__item" data-acc-item>
+        <Heading class="ds-acc__heading">
+          <button
+            type="button"
+            class="ds-acc__trigger"
+            id={`${uid}-trigger-${item.id}`}
+            aria-expanded="false"
+            aria-controls={`${uid}-panel-${item.id}`}
+            data-acc-trigger
+          >
+            <span class="ds-acc__title">{item.title}</span>
+            <span class="ds-acc__caret" aria-hidden="true"><Icon name="caret-down" size={20} /></span>
+          </button>
+        </Heading>
+        <div
+          class="ds-acc__panel"
+          role="region"
+          id={`${uid}-panel-${item.id}`}
+          aria-labelledby={`${uid}-trigger-${item.id}`}
+          hidden
+          data-acc-panel
+        >
+          <div class="ds-acc__panel-wrap">
+            <div class="ds-acc__panel-inner">
+              <div class="ds-acc__panel-body">
+                <Fragment set:html={panels[i].html} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll('[data-ds-accordion]').forEach((root) => {
+    root.querySelectorAll('[data-acc-item]').forEach((item) => {
+      const trigger = item.querySelector('[data-acc-trigger]');
+      const panel = item.querySelector('[data-acc-panel]');
+      const wrap = item.querySelector('.ds-acc__panel-wrap');
+      if (!trigger || !panel || !wrap) return;
+
+      let closeTimer = null;
+      let closeListener = null;
+
+      function cancelPendingClose() {
+        if (closeTimer !== null) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        if (closeListener) {
+          wrap.removeEventListener('transitionend', closeListener);
+          closeListener = null;
+        }
+      }
+
+      function finishClose() {
+        cancelPendingClose();
+        panel.hidden = true;
+      }
+
+      trigger.addEventListener('click', () => {
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        const reduce =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!isOpen) {
+          cancelPendingClose();
+          trigger.setAttribute('aria-expanded', 'true');
+          panel.hidden = false;
+          void panel.offsetWidth;
+          item.classList.add('is-open');
+        } else {
+          trigger.setAttribute('aria-expanded', 'false');
+          if (panel.contains(document.activeElement)) {
+            trigger.focus();
+          }
+          item.classList.remove('is-open');
+          if (reduce) {
+            finishClose();
+          } else {
+            closeListener = (event) => {
+              if (event.propertyName === 'grid-template-rows' && event.target === wrap) {
+                finishClose();
+              }
+            };
+            wrap.addEventListener('transitionend', closeListener);
+            closeTimer = window.setTimeout(() => {
+              if (trigger.getAttribute('aria-expanded') !== 'true') {
+                finishClose();
+              }
+            }, 350);
+          }
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .ds-acc {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ds-acc__item {
+    background-color: var(--paper-raised);
+    border: var(--border-punch) solid var(--ink);
+    border-radius: var(--radius-punch);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .ds-acc__heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-h3-size);
+    font-weight: var(--type-h3-weight);
+    line-height: var(--type-h3-leading);
+    letter-spacing: var(--type-h3-tracking);
+  }
+  .ds-acc__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 1rem 1.125rem;
+    background-color: transparent;
+    color: var(--ink);
+    border: 0;
+    border-radius: var(--radius-punch);
+    font-family: var(--font-body);
+    font-size: var(--type-body-sm-size);
+    font-weight: 700;
+    line-height: var(--type-body-sm-leading);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-acc__trigger:hover {
+    background-color: var(--paper);
+  }
+  .ds-acc__trigger:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: -3px;
+  }
+  .ds-acc__title {
+    transition: color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-acc__trigger[aria-expanded="true"] .ds-acc__title {
+    color: var(--accent-strong);
+  }
+  .ds-acc__caret {
+    flex: none;
+    display: inline-flex;
+    color: var(--ink);
+    transition:
+      transform var(--motion-duration-fast) var(--motion-ease-out),
+      color var(--motion-duration-fast) var(--motion-ease-out);
+  }
+  .ds-acc__trigger[aria-expanded="true"] .ds-acc__caret {
+    transform: rotate(180deg);
+    color: var(--accent-strong);
+  }
+  .ds-acc__panel[hidden] {
+    display: none;
+  }
+  .ds-acc__panel-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--motion-duration-slow) var(--motion-ease-out);
+  }
+  .ds-acc__item.is-open .ds-acc__panel-wrap {
+    grid-template-rows: 1fr;
+  }
+  .ds-acc__panel-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .ds-acc__panel-body {
+    margin: 0 1.125rem;
+    border-top: var(--border-hairline) solid var(--border);
+    padding: 1rem 0 1.125rem;
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ds-acc__trigger,
+    .ds-acc__title,
+    .ds-acc__caret,
+    .ds-acc__panel-wrap {
+      transition: none;
+    }
+  }
+</style>

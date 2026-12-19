@@ -1,0 +1,391 @@
+---
+// Settings/contact form page template. Copy this file to your target
+// route and replace the fictional Alder & Ash Woodworking sample
+// copy, fields, options, links, and endpoint before publishing;
+// remove the visible sample notice (data-template-note) once real
+// content is in place.
+// The sample form has no endpoint: action="#" is a placeholder and
+// the inline script intercepts a valid submit to show the sample
+// success status. Point action at your real endpoint to deliver
+// requests, and adapt the fields map in the script to your fields.
+// Field ids are prefixed with formId ("form-template") so this
+// template is unique to a single instance per page; if you copy it
+// more than once onto a page, give each instance its own formId.
+// Uses Base + Header + PageHeader + Footer + existing field
+// components + Icon only, semantic tokens, and type roles; no new
+// tokens, components, colors, or fonts, no smooth scroll, and no
+// external assets. The inline script is progressive enhancement:
+// submit-only validation, an accessible error summary, inline
+// errors, and a persistent success status.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/patterns/Header.astro';
+import Footer from '../../components/patterns/Footer.astro';
+import PageHeader from '../../components/patterns/PageHeader.astro';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Input from '../../components/ui/Input.astro';
+import Select from '../../components/ui/Select.astro';
+import Textarea from '../../components/ui/Textarea.astro';
+import Icon from '../../components/ui/Icon.astro';
+
+const navItems = [
+  { href: '#top', label: 'Overview' },
+  { href: '#request', label: 'Request' },
+];
+
+const topicOptions = [
+  { value: '', label: 'Choose a topic' },
+  { value: 'built-in-furniture', label: 'Built-in furniture' },
+  { value: 'tables-and-seating', label: 'Tables and seating' },
+  { value: 'repairs', label: 'Repairs' },
+  { value: 'something-else', label: 'Something else' },
+];
+
+const budgetOptions = [
+  { value: '', label: 'Select a range (optional)' },
+  { value: 'under-500', label: 'Under $500' },
+  { value: '500-1500', label: '$500–1,500' },
+  { value: 'over-1500', label: 'Over $1,500' },
+  { value: 'not-sure-yet', label: 'Not sure yet' },
+];
+
+const formId = 'form-template';
+---
+<Base title="Request a quote — Alder & Ash Woodworking sample form template">
+  <Header brandLabel="Alder & Ash Woodworking" brandHref="#top" items={navItems}>
+    <Button slot="actions" size="sm" href="mailto:hello@alderandash.example">Email us</Button>
+  </Header>
+  <main id="main-content" tabindex="-1" data-template="form">
+    <span id="top" aria-hidden="true"></span>
+    <section class="ds-section ds-section--compact ds-template-banner" aria-label="Template sample notice" data-template-note>
+      <div class="ds-container">
+        <p class="ds-template-note ds-type-body-sm">Sample form template for a fictional studio (Alder &amp; Ash Woodworking). Replace copy, fields, options, links, and endpoint before publishing; remove this notice once real content is in place.</p>
+      </div>
+    </section>
+
+    <div class="ds-container">
+      <PageHeader eyebrow="Contact" title="Request a quote" lede="Tell us what you would like to build or repair and we will reply within two working days." />
+      <p class="ds-type-body-sm ds-template-meta">2218 Gottingen Street, Halifax · <a href="tel:+19025550198">(902) 555-0198</a> · <a href="mailto:hello@alderandash.example">hello@alderandash.example</a> · Mon–Fri 9–5</p>
+    </div>
+
+    <section id="request" class="ds-section ds-section--compact ds-template-form-section" aria-label="Request form">
+      <div class="ds-container ds-container--narrow">
+        <div data-voice="quiet">
+          <Card as="div">
+            <div class="ds-form-template__summary" id={`${formId}-error-summary`} role="group" aria-labelledby={`${formId}-error-summary-title`} tabindex="-1" hidden data-form-summary>
+              <h2 class="ds-type-h3 ds-form-template__summary-title" id={`${formId}-error-summary-title`}><Icon name="warning" size={20} /><span>There is a problem</span></h2>
+              <ul class="ds-type-body-sm ds-form-template__summary-list" data-form-summary-list></ul>
+            </div>
+            <div class="ds-form-template__success" id={`${formId}-success`} role="status" aria-live="polite" hidden data-form-success>
+              <p class="ds-type-h3 ds-form-template__success-title"><Icon name="check" size={20} /><span>Request received</span></p>
+              <p class="ds-form-template__success-body">Thanks — we will reply within two working days. This sample template has no endpoint; connect the form action to deliver it.</p>
+            </div>
+            <form class="ds-form-template__form ds-stack ds-stack--lg" id={formId} action="#" method="post" novalidate data-form-template>
+              <p class="ds-type-body-sm ds-form-template__note">Fields marked <span class="ds-form-template__req" aria-hidden="true">*</span> are required. Optional fields are labelled (optional).</p>
+
+              <fieldset class="ds-form-template__group ds-stack">
+                <legend class="ds-type-h3 ds-form-template__legend">About you</legend>
+                <div class="ds-form-template__field">
+                  <Input label="Name" name="name" id={`${formId}-name`} autocomplete="name" required />
+                  <p class="ds-type-body-sm ds-form-template__error" id={`${formId}-name-error`} hidden></p>
+                </div>
+                <div class="ds-form-template__field">
+                  <Input label="Email address" name="email" id={`${formId}-email`} type="email" autocomplete="email" required />
+                  <p class="ds-type-body-sm ds-form-template__error" id={`${formId}-email-error`} hidden></p>
+                </div>
+                <div class="ds-form-template__field">
+                  <Input label="Phone (optional)" name="phone" id={`${formId}-phone`} type="tel" autocomplete="tel" help="Only if you prefer a call." />
+                </div>
+              </fieldset>
+
+              <fieldset class="ds-form-template__group ds-stack">
+                <legend class="ds-type-h3 ds-form-template__legend">Your project</legend>
+                <div class="ds-form-template__field">
+                  <Select label="Topic" name="topic" id={`${formId}-topic`} options={topicOptions} required help="Pick the closest match." />
+                  <p class="ds-type-body-sm ds-form-template__error" id={`${formId}-topic-error`} hidden></p>
+                </div>
+                <div class="ds-form-template__field">
+                  <Select label="Budget (optional)" name="budget" id={`${formId}-budget`} options={budgetOptions} />
+                </div>
+                <div class="ds-form-template__field">
+                  <Textarea label="Message" name="message" id={`${formId}-message`} rows={6} required help="Size, quantity, wood species, and deadline help us quote faster." />
+                  <p class="ds-type-body-sm ds-form-template__error" id={`${formId}-message-error`} hidden></p>
+                </div>
+              </fieldset>
+
+              <div class="ds-form-template__actions">
+                <Button type="submit">Send request</Button>
+                <Button variant="secondary" href="mailto:hello@alderandash.example">Email us instead</Button>
+              </div>
+            </form>
+          </Card>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer note="Alder & Ash Woodworking sample form template — replace copy, fields, options, links, and endpoint before publishing.">
+    <a href="#top">Back to top</a>
+    <a href="mailto:hello@alderandash.example">Email us</a>
+  </Footer>
+</Base>
+
+<script define:vars={{ formId }}>
+  const form = document.getElementById(formId);
+  if (form) {
+    const summary = document.getElementById(`${formId}-error-summary`);
+    const summaryList = summary ? summary.querySelector('[data-form-summary-list]') : null;
+    const success = document.getElementById(`${formId}-success`);
+    const fields = [
+      { name: 'name', label: 'Enter your name.' },
+      { name: 'email', label: 'Enter an email address.' },
+      { name: 'topic', label: 'Choose a topic.' },
+      { name: 'message', label: 'Enter a message about your project.' },
+    ]
+      .map((def) => {
+        const control = form.querySelector(`[name="${def.name}"]`);
+        const errorEl = document.getElementById(`${formId}-${def.name}-error`);
+        return control && errorEl
+          ? {
+              ...def,
+              control,
+              errorEl,
+              errorId: errorEl.id,
+              marked: false,
+              baseDescribedBy: control.getAttribute('aria-describedby') || '',
+            }
+          : null;
+      })
+      .filter(Boolean);
+
+    function messageFor(field) {
+      const control = field.control;
+      if (control.validity.valueMissing) {
+        if (field.name === 'email') return 'Enter an email address.';
+        if (field.name === 'topic') return 'Choose a topic.';
+        return field.label;
+      }
+      if (field.name === 'email' && control.validity.typeMismatch) {
+        return 'Enter an email address in the format name@example.com.';
+      }
+      return field.label;
+    }
+
+    function mergeDescribedBy(field, add) {
+      const base = (field.baseDescribedBy || '').split(/\s+/).filter(Boolean);
+      const tokens = add ? [...new Set([...base, field.errorId])] : base;
+      if (tokens.length) field.control.setAttribute('aria-describedby', tokens.join(' '));
+      else field.control.removeAttribute('aria-describedby');
+    }
+
+    function setFieldError(field, msg) {
+      field.errorEl.textContent = msg;
+      field.errorEl.hidden = false;
+      field.control.setAttribute('aria-invalid', 'true');
+      field.control.classList.add('ds-field__control--error');
+      mergeDescribedBy(field, true);
+      field.marked = true;
+    }
+
+    function clearFieldError(field) {
+      field.errorEl.hidden = true;
+      field.errorEl.textContent = '';
+      field.control.removeAttribute('aria-invalid');
+      field.control.classList.remove('ds-field__control--error');
+      mergeDescribedBy(field, false);
+      field.marked = false;
+    }
+
+    function removeSummaryItem(field) {
+      if (!summaryList) return;
+      const links = summaryList.querySelectorAll('a[href="#' + field.control.id + '"]');
+      links.forEach((a) => {
+        const item = a.closest('li');
+        if (item) item.remove();
+      });
+      if (!summaryList.children.length && summary) summary.hidden = true;
+    }
+
+    function updateSummaryItem(field, msg) {
+      if (!summaryList) return;
+      const link = summaryList.querySelector('a[href="#' + field.control.id + '"]');
+      if (link) link.textContent = msg;
+    }
+
+    function buildSummary(invalidFields) {
+      if (!summary || !summaryList) return;
+      summaryList.replaceChildren();
+      invalidFields.forEach((field) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#' + field.control.id;
+        a.textContent = field.errorEl.textContent;
+        a.addEventListener('click', (event) => {
+          event.preventDefault();
+          field.control.focus();
+        });
+        li.appendChild(a);
+        summaryList.appendChild(li);
+      });
+    }
+
+    fields.forEach((field) => {
+      const validateLive = () => {
+        if (!field.marked) return;
+        if (field.control.checkValidity()) {
+          clearFieldError(field);
+          removeSummaryItem(field);
+        } else {
+          const msg = messageFor(field);
+          if (msg !== field.errorEl.textContent) {
+            setFieldError(field, msg);
+            updateSummaryItem(field, msg);
+          }
+        }
+      };
+      field.control.addEventListener('input', validateLive);
+      field.control.addEventListener('change', validateLive);
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (success) success.hidden = true;
+      const invalidFields = fields.filter((field) => !field.control.checkValidity());
+      fields.forEach((field) => {
+        if (field.control.checkValidity() && field.marked) clearFieldError(field);
+      });
+      if (invalidFields.length) {
+        invalidFields.forEach((field) => setFieldError(field, messageFor(field)));
+        buildSummary(invalidFields);
+        if (summary) {
+          summary.hidden = false;
+          summary.focus();
+        }
+        return;
+      }
+      if (summary) summary.hidden = true;
+      if (success) success.hidden = false;
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  .ds-template-note {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: var(--border-hairline) dashed var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--paper-raised);
+    color: var(--muted);
+    max-width: var(--measure-prose);
+  }
+  .ds-template-meta {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    max-width: var(--measure-lede);
+  }
+  .ds-template-meta a {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .ds-template-meta a:hover { text-decoration-thickness: 2px; }
+  .ds-template-meta a:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-template-form-section { padding-top: 1rem; }
+  .ds-form-template__summary {
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    border: var(--border-hairline) solid var(--status-error-strong);
+    border-left: var(--border-punch) solid var(--status-error-strong);
+    border-radius: var(--radius-card);
+    background-color: var(--status-error-soft);
+    color: var(--status-error-strong);
+  }
+  .ds-form-template__summary:focus,
+  .ds-form-template__summary:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-form-template__summary-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    color: var(--status-error-strong);
+  }
+  .ds-form-template__summary-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.25rem;
+    color: var(--status-error-strong);
+  }
+  .ds-form-template__summary-list a {
+    color: var(--status-error-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .ds-form-template__summary-list a:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .ds-form-template__success {
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    border: var(--border-hairline) solid var(--border);
+    border-left: var(--border-punch) solid var(--accent-strong);
+    border-radius: var(--radius-card);
+    background-color: var(--status-success-soft);
+    color: var(--accent-ink);
+  }
+  .ds-form-template__success-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem;
+    color: var(--accent-ink);
+  }
+  .ds-form-template__success-body {
+    margin: 0;
+    color: var(--accent-ink);
+  }
+  .ds-form-template__note {
+    margin: 0;
+    color: var(--muted);
+  }
+  .ds-form-template__req { color: var(--accent-strong); }
+  .ds-form-template__group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .ds-form-template__group + .ds-form-template__group {
+    border-top: var(--border-hairline) solid var(--border);
+    padding-top: 1.25rem;
+  }
+  .ds-form-template__legend {
+    padding: 0;
+    margin-bottom: 0.25rem;
+    color: var(--ink);
+  }
+  .ds-form-template__field {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .ds-form-template__error {
+    margin: 0;
+    color: var(--status-error-strong);
+    font-weight: 600;
+  }
+  .ds-form-template__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+</style>

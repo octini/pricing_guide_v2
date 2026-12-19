@@ -1,0 +1,60 @@
+---
+// Divider. One quiet 1px hairline in var(--border) in both voices —
+// structure, never punch. Horizontal renders the native <hr> separator;
+// vertical renders a separator stretched by its flex/grid parent.
+// Decorative rules are hidden from assistive technology. No label or
+// text inside, no thickness or color variants, and no margins baked
+// in: layout supplies equal spacing. A divider structures composition
+// between blocks; a border builds objects such as cards and inputs.
+// No JavaScript, no transitions, no shadows.
+export interface Props {
+  orientation?: 'horizontal' | 'vertical';
+  decorative?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  orientation = 'horizontal',
+  decorative = false,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+{orientation === 'vertical' ? (
+  <div
+    class:list={['ds-divider', 'ds-divider--vertical', className]}
+    role={decorative ? undefined : 'separator'}
+    aria-orientation={decorative ? undefined : 'vertical'}
+    aria-hidden={decorative ? 'true' : undefined}
+    {...rest}
+  ></div>
+) : (
+  <hr
+    class:list={['ds-divider', className]}
+    aria-hidden={decorative ? 'true' : undefined}
+    {...rest}
+  />
+)}
+
+<style>
+  .ds-divider {
+    display: block;
+    width: 100%;
+    height: 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  .ds-divider--vertical {
+    width: 1px;
+    height: auto;
+    min-height: 1rem;
+    align-self: stretch;
+    background-color: var(--border);
+    border: 0;
+    border-top: 0;
+    margin: 0;
+    flex: none;
+  }
+</style>

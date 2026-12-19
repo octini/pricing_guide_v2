@@ -1,0 +1,20 @@
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+
+# Deps + token build scratch (dist/ is committed: consumers use CSS w/o building)
+node_modules/
+.sd-tmp/
+dist-ssr/
+.astro/
+
+# Added by dispatch bootstrap (F9-BS-06): local-only runtime state
+.opencode/dispatch-bootstrap.json
+
+# Generated output and local scratch (build/ is produced by astro build)
+build/
+.tgo/
+.DS_Store

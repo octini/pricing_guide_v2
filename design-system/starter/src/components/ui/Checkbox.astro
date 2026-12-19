@@ -1,0 +1,83 @@
+---
+// Checkbox. Quiet native checkbox (no role override) inside a full-row
+// label target (min 44px / 2.75rem). Native checked / indeterminate /
+// disabled / required semantics. Help text is muted; an error uses
+// status-error-strong and replaces help in aria-describedby. The
+// focus-visible ring lands on the visual box. The indeterminate
+// initializer sets the native input.indeterminate property via a small
+// inline script. No transitions or animations; no new tokens. The
+// required asterisk stays accent-strong (it is not an error state).
+export interface Props {
+  label: string;
+  name: string;
+  id?: string;
+  value?: string;
+  checked?: boolean;
+  indeterminate?: boolean;
+  disabled?: boolean;
+  required?: boolean;
+  help?: string;
+  error?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  label, name, id, value, checked, indeterminate,
+  disabled = false, required = false, help, error,
+  class: className, ...rest
+} = Astro.props;
+
+const fieldId = id ?? `checkbox-${name}-${Math.random().toString(36).slice(2, 8)}`;
+const helpId = `${fieldId}-help`;
+const errorId = `${fieldId}-error`;
+const described = error ? errorId : help ? helpId : undefined;
+---
+<div class:list={['ds-check', { 'ds-check--error': error, 'ds-check--disabled': disabled }, className]}>
+  <label class="ds-check__label" for={fieldId}>
+    <input
+      {...rest}
+      class="ds-check__input"
+      type="checkbox"
+      id={fieldId}
+      name={name}
+      value={value}
+      checked={checked}
+      disabled={disabled}
+      required={required}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={described}
+      data-indeterminate={indeterminate ? 'true' : undefined}
+    />
+    <span class="ds-check__box" aria-hidden="true"></span>
+    <span class="ds-check__text">{label}{required && <span class="ds-check__req" aria-hidden="true"> *</span>}</span>
+  </label>
+  {help && !error && <p class="ds-check__help" id={helpId}>{help}</p>}
+  {error && <p class="ds-check__error" id={errorId}>{error}</p>}
+</div>
+
+<script>
+  document.querySelectorAll('input.ds-check__input[data-indeterminate="true"]').forEach((input) => {
+    input.indeterminate = true;
+  });
+</script>
+
+<style>
+  .ds-check { display: grid; gap: 0.25rem; }
+  .ds-check__label { position: relative; display: flex; align-items: flex-start; gap: 0.625rem; min-height: 2.75rem; padding: 0.5rem 0; cursor: pointer; }
+  .ds-check__input { position: absolute; opacity: 0; width: 1.25rem; height: 1.25rem; margin: 0; }
+  .ds-check__box { position: relative; flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; border: var(--border-hairline) solid var(--border); border-radius: var(--radius-sm); background-color: var(--paper); }
+  .ds-check__input:hover + .ds-check__box { border-color: var(--accent-strong); }
+  .ds-check__input:focus-visible + .ds-check__box { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .ds-check__input:checked + .ds-check__box { background-color: var(--accent); border-color: var(--accent); }
+  .ds-check__input:checked + .ds-check__box::after { content: ""; position: absolute; left: 0.375rem; top: 0.1875rem; width: 0.375rem; height: 0.625rem; border-right: 2px solid var(--accent-ink); border-bottom: 2px solid var(--accent-ink); transform: rotate(45deg); }
+  .ds-check__input:indeterminate + .ds-check__box { background-color: var(--accent); border-color: var(--accent); }
+  .ds-check__input:indeterminate + .ds-check__box::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.625rem; height: 2px; border: 0; border-radius: 1px; background-color: var(--accent-ink); transform: translate(-50%, -50%); }
+  .ds-check__input[aria-invalid="true"] + .ds-check__box { border-color: var(--status-error-strong); }
+  .ds-check__input[aria-invalid="true"]:hover + .ds-check__box { border-color: var(--status-error-strong); }
+  .ds-check--disabled .ds-check__label { cursor: not-allowed; opacity: 0.55; }
+  .ds-check__text { font-family: var(--font-body); font-size: var(--type-body-size); font-weight: var(--type-body-weight); line-height: var(--type-body-leading); letter-spacing: var(--type-body-tracking); color: var(--ink); }
+  .ds-check__req { color: var(--accent-strong); }
+  .ds-check__help { margin: 0; padding-left: calc(1.25rem + 0.625rem); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); color: var(--muted); }
+  .ds-check__error { margin: 0; padding-left: calc(1.25rem + 0.625rem); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-leading); font-weight: 600; color: var(--status-error-strong); }
+</style>

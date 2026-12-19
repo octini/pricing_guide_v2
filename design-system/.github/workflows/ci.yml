@@ -1,0 +1,30 @@
+# Browser tests (`npm run test:browser`) require Chrome/Chromium and
+# committed platform/Chrome-major baselines, so they are not yet in CI.
+# See docs/browser-tests.md.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run tokens:build
+      - run: git diff --exit-code -- dist/tokens.css
+      - run: npm run contrast
+      - run: npm run audit
+      - run: npm run audit:starter
+      - run: npm run catalog:check
+      - run: npm run starter:check
+      - run: npm run build
+      - run: npm run smoke
+      - run: ./node_modules/.bin/astro build --root starter
